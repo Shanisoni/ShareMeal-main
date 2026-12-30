@@ -2,6 +2,7 @@ import { FaHeart } from 'react-icons/fa';
 import { FaLocationDot } from 'react-icons/fa6';
 import { Link } from 'react-router-dom';
 import { expiryText } from '../../utils/expiryText';
+import { portionsText } from '../../utils/portionsText';
 import Price from '../Price/Price';
 import classes from './thumbnails.module.css';
 
@@ -31,7 +32,7 @@ export default function Thumbnails({ foods }) {
               </p>
               <p className={classes.price}>
                 <Price price={food.price} />
-                {food.quantity > 0 && <small>{food.quantity} kg</small>}
+                <small>{portionsText(food.portions)}</small>
               </p>
             </div>
           </Link>
