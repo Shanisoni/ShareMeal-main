@@ -1,58 +1,94 @@
 import { Router } from 'express';
-import jwt from 'jsonwebtoken';
-const router = Router();
-import { BAD_REQUEST } from '../constants/httpStatus.js';
 import handler from 'express-async-handler';
-import { UserModel } from '../models/user.model.js';
+import { rateLimit } from 'express-rate-limit';
 import bcrypt from 'bcryptjs';
+import jwt from 'jsonwebtoken';
+import {
+  BAD_REQUEST,
+  CONFLICT,
+  FORBIDDEN,
+  NOT_FOUND,
+} from '../constants/httpStatus.js';
+import { UserModel } from '../models/user.model.js';
 import auth from '../middleware/auth.mid.js';
 import admin from '../middleware/admin.mid.js';
+import { HttpError } from '../utils/httpError.js';
+import {
+  email as readEmail,
+  isId,
+  newPassword as readNewPassword,
+  searchRegex,
+  text,
+} from '../utils/validate.js';
 
+const router = Router();
 
 const PASSWORD_HASH_SALT_ROUNDS = 10;
+// Compared when the email is unknown, so both cases take the same time and
+// nobody can find out which emails have an account.
+const UNKNOWN_USER_HASH = bcrypt.hashSync('unknown', PASSWORD_HASH_SALT_ROUNDS);
 
+const hashPassword = password =>
+  bcrypt.hash(password, PASSWORD_HASH_SALT_ROUNDS);
+
+// Stops password guessing: 20 failed tries in 15 minutes for one visitor.
+const limitGuesses = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 20,
+  skipSuccessfulRequests: true,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { message: 'Too many tries, please wait 15 minutes' },
+});
+
+const findUser = async id => {
+  const user = isId(id) ? await UserModel.findById(id) : null;
+  if (!user) throw new HttpError(NOT_FOUND, 'User not found');
+  return user;
+};
 
 router.post(
   '/login',
+  limitGuesses,
   handler(async (req, res) => {
-    const { email, password } = req.body;
+    const { password } = req.body;
+    const email = readEmail(req.body.email);
     const user = await UserModel.findOne({ email });
+    const matches = await bcrypt.compare(
+      typeof password === 'string' ? password : '',
+      user?.password ?? UNKNOWN_USER_HASH
+    );
 
-    if (user && (await bcrypt.compare(password, user.password))) {
-      res.send(generateTokenResponse(user));
-      return;
+    if (!user || !matches) {
+      throw new HttpError(BAD_REQUEST, 'Email or password is wrong');
     }
-
-    res.status(BAD_REQUEST).send('Username or password is invalid');
+    if (user.isBlocked) {
+      throw new HttpError(FORBIDDEN, 'This account is blocked');
+    }
+    res.send(generateTokenResponse(user));
   })
 );
 
 router.post(
   '/register',
+  limitGuesses,
   handler(async (req, res) => {
-    const { name, email, password, address } = req.body;
-
-    const user = await UserModel.findOne({ email });
-
-    if (user) {
-      res.status(BAD_REQUEST).send('User already exists, please login!');
-      return;
-    }
-
-    const hashedPassword = await bcrypt.hash(
-      password,
-      PASSWORD_HASH_SALT_ROUNDS
-    );
-
     const newUser = {
-      name,
-      email: email.toLowerCase(),
-      password: hashedPassword,
-      address,
+      name: text(req.body.name, 'Name', { min: 2, max: 80 }),
+      email: readEmail(req.body.email),
+      password: readNewPassword(req.body.password),
+      address: text(req.body.address, 'Address', { min: 5, max: 300 }),
     };
 
-    const result = await UserModel.create(newUser);
-    res.send(generateTokenResponse(result));
+    if (await UserModel.exists({ email: newUser.email })) {
+      throw new HttpError(CONFLICT, 'User already exists, please login!');
+    }
+
+    const user = await UserModel.create({
+      ...newUser,
+      password: await hashPassword(newUser.password),
+    });
+    res.status(201).send(generateTokenResponse(user));
   })
 );
 
@@ -60,40 +96,35 @@ router.put(
   '/updateProfile',
   auth,
   handler(async (req, res) => {
-    const { name, address } = req.body;
-    const user = await UserModel.findByIdAndUpdate(
-      req.user.id,
-      { name, address },
-      { new: true }
-    );
-
-    res.send(generateTokenResponse(user));
+    req.user.set({
+      name: text(req.body.name, 'Name', { min: 2, max: 80 }),
+      address: text(req.body.address, 'Address', { min: 5, max: 300 }),
+    });
+    await req.user.save();
+    res.send(generateTokenResponse(req.user));
   })
 );
 
 router.put(
   '/changePassword',
+  limitGuesses,
   auth,
   handler(async (req, res) => {
-    const { currentPassword, newPassword } = req.body;
-    const user = await UserModel.findById(req.user.id);
-
-    if (!user) {
-      res.status(BAD_REQUEST).send('Change Password Failed!');
-      return;
+    const { currentPassword } = req.body;
+    const matches = await bcrypt.compare(
+      typeof currentPassword === 'string' ? currentPassword : '',
+      req.user.password
+    );
+    if (!matches) {
+      throw new HttpError(BAD_REQUEST, 'Current password is not correct');
     }
 
-    const equal = await bcrypt.compare(currentPassword, user.password);
-
-    if (!equal) {
-      res.status(BAD_REQUEST).send('Current Password Is Not Correct!');
-      return;
-    }
-
-    user.password = await bcrypt.hash(newPassword, PASSWORD_HASH_SALT_ROUNDS);
-    await user.save();
-
-    res.send();
+    req.user.set({
+      password: await hashPassword(readNewPassword(req.body.newPassword)),
+      passwordChangedAt: new Date(),
+    });
+    await req.user.save();
+    res.sendStatus(204);
   })
 );
 
@@ -102,13 +133,9 @@ router.get(
   admin,
   handler(async (req, res) => {
     const { searchTerm } = req.params;
-
-    const filter = searchTerm
-      ? { name: { $regex: new RegExp(searchTerm, 'i') } }
-      : {};
-
-    const users = await UserModel.find(filter, { password: 0 });
-    res.send(users);
+    const term = searchTerm && searchRegex(searchTerm);
+    const filter = term ? { $or: [{ name: term }, { email: term }] } : {};
+    res.send(await UserModel.find(filter).sort('name'));
   })
 );
 
@@ -116,18 +143,13 @@ router.put(
   '/toggleBlock/:userId',
   admin,
   handler(async (req, res) => {
-    const { userId } = req.params;
-
-    if (userId === req.user.id) {
-      res.status(BAD_REQUEST).send("Can't block yourself!");
-      return;
+    const user = await findUser(req.params.userId);
+    if (user.id === req.user.id) {
+      throw new HttpError(BAD_REQUEST, "Can't block yourself!");
     }
-
-    const user = await UserModel.findById(userId);
     user.isBlocked = !user.isBlocked;
-    user.save();
-
-    res.send(user.isBlocked);
+    await user.save();
+    res.send({ isBlocked: user.isBlocked });
   })
 );
 
@@ -135,9 +157,7 @@ router.get(
   '/getById/:userId',
   admin,
   handler(async (req, res) => {
-    const { userId } = req.params;
-    const user = await UserModel.findById(userId, { password: 0 });
-    res.send(user);
+    res.send(await findUser(req.params.userId));
   })
 );
 
@@ -145,39 +165,35 @@ router.put(
   '/update',
   admin,
   handler(async (req, res) => {
-    const { id, name, email, address, isAdmin } = req.body;
-    await UserModel.findByIdAndUpdate(id, {
-      name,
+    const user = await findUser(req.body.id);
+    const isAdmin = req.body.isAdmin === true;
+    if (user.id === req.user.id && !isAdmin) {
+      throw new HttpError(BAD_REQUEST, "Can't remove your own admin role!");
+    }
+
+    const email = readEmail(req.body.email);
+    if (await UserModel.exists({ email, _id: { $ne: user._id } })) {
+      throw new HttpError(CONFLICT, 'Another user already has this email');
+    }
+
+    user.set({
+      name: text(req.body.name, 'Name', { min: 2, max: 80 }),
       email,
-      address,
+      address: text(req.body.address, 'Address', { min: 5, max: 300 }),
       isAdmin,
     });
-
-    res.send();
+    await user.save();
+    res.send(user);
   })
 );
 
-const generateTokenResponse = user => {
-  const token = jwt.sign(
-    {
-      id: user.id,
-      email: user.email,
-      isAdmin: user.isAdmin,
-    },
-    process.env.JWT_SECRET,
-    {
-      expiresIn: '30d',
-    }
-  );
-
-  return {
-    id: user.id,
-    email: user.email,
-    name: user.name,
-    address: user.address,
-    isAdmin: user.isAdmin,
-    token,
-  };
-};
+const generateTokenResponse = user => ({
+  id: user.id,
+  email: user.email,
+  name: user.name,
+  address: user.address,
+  isAdmin: user.isAdmin,
+  token: jwt.sign({ id: user.id }, process.env.JWT_SECRET, { expiresIn: '7d' }),
+});
 
 export default router;
