@@ -1,37 +1,21 @@
+import { useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import AppRoutes from './AppRoutes';
-
 import Header from './components/Header/Header';
 
-import Loading from './components/Loading/Loading';
-
-import { useLoading } from './hooks/useLoading';
-
-
-// import { setErrorInterceptor } from './interceptors/errorInterceptor';
-// import { setLoadingInterceptor } from './interceptors/loadingInterceptor';
-import { useEffect } from 'react';
-import './App.css';
-// import Contact from './components/contact';
-
-
-function App() {
-  const { showLoading, hideLoading } = useLoading();
+export default function App() {
+  const { pathname } = useLocation();
 
   useEffect(() => {
-    showLoading();
-    hideLoading();
-  }, [showLoading, hideLoading]);
-  
+    window.scrollTo(0, 0);
+  }, [pathname]);
 
   return (
-    <div className='appContainer'>
-      <Loading />
+    <>
       <Header />
-      <AppRoutes />
-     
-   </div>
+      <main>
+        <AppRoutes />
+      </main>
+    </>
   );
 }
-
-
-export default App;
