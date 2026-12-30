@@ -1,12 +1,13 @@
-import { Fragment, useCallback } from 'react';
+import { useCallback } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import DateTime from '../../components/DateTime/DateTime';
+import Fact, { Facts } from '../../components/Fact/Fact';
 import Loading from '../../components/Loading/Loading';
 import Map from '../../components/Map/Map';
 import NotFound from '../../components/NotFound/NotFound';
 import OrderItemsList from '../../components/OrderItemsList/OrderItemsList';
+import OrderStatus from '../../components/OrderStatus/OrderStatus';
 import Title from '../../components/Title/Title';
-import { STATUS_LABELS } from '../../constants/orderStatus';
 import { useLoad } from '../../hooks/useLoad';
 import { trackOrderById } from '../../services/orderService';
 import page from '../../styles/page.module.css';
@@ -26,6 +27,7 @@ export default function OrderTrackPage() {
         message="Order not found"
         linkRoute="/orders"
         linkText="Show My Orders"
+        linkIcon="orders"
       />
     );
   }
@@ -37,7 +39,7 @@ export default function OrderTrackPage() {
     .filter(
       (donor, index, all) =>
         donor?.email &&
-        all.findIndex(other => other?.email === donor.email) === index
+        all.findIndex(other => other?.email === donor.email) === index,
     );
 
   return (
@@ -45,37 +47,36 @@ export default function OrderTrackPage() {
       <Title title="Order Details" />
       <div className={page.columns}>
         <div className={page.card}>
-          <dl className={page.facts}>
-            <dt>Order</dt>
-            <dd>{order.id}</dd>
-            <dt>Date</dt>
-            <dd>
+          <Facts>
+            <Fact icon="number" name="Order">
+              {order.id}
+            </Fact>
+            <Fact icon="date" name="Date">
               <DateTime date={order.createdAt} />
-            </dd>
-            <dt>Name</dt>
-            <dd>{order.name}</dd>
-            <dt>Address</dt>
-            <dd>{order.address}</dd>
-            <dt>Status</dt>
-            <dd>{STATUS_LABELS[order.status] ?? order.status}</dd>
+            </Fact>
+            <Fact icon="user" name="Name">
+              {order.name}
+            </Fact>
+            <Fact icon="address" name="Address">
+              {order.address}
+            </Fact>
+            <Fact icon="orders" name="Status">
+              <OrderStatus status={order.status} />
+            </Fact>
             {donors.map(donor => (
-              <Fragment key={donor.email}>
-                <dt>Donor</dt>
-                <dd>
-                  {donor.name},{' '}
-                  <a className={page.link} href={`mailto:${donor.email}`}>
-                    {donor.email}
-                  </a>
-                </dd>
-              </Fragment>
+              <Fact key={donor.email} icon="donor" name="Donor">
+                {donor.name},{' '}
+                <a className={page.link} href={`mailto:${donor.email}`}>
+                  {donor.email}
+                </a>
+              </Fact>
             ))}
             {order.paymentId && (
-              <>
-                <dt>Payment</dt>
-                <dd>{order.paymentId}</dd>
-              </>
+              <Fact icon="payment" name="Payment">
+                {order.paymentId}
+              </Fact>
             )}
-          </dl>
+          </Facts>
           <OrderItemsList order={order} />
         </div>
         <div className={page.card}>
