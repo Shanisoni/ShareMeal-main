@@ -1,87 +1,65 @@
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
-import { useNavigate, useSearchParams, Link } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import Button from '../../components/Button/Button';
+import Input from '../../components/Input/Input';
+import Title from '../../components/Title/Title';
 import { useAuth } from '../../hooks/useAuth';
-import { FaGoogle, FaFacebook } from 'react-icons/fa';
-import classes from './loginPage.module.css';
-import loginImage from "./svg.png"; // Import image
+import page from '../../styles/page.module.css';
+import { safeReturnUrl, withReturnUrl } from '../../utils/returnUrl';
+import loginImage from './svg.png';
+import classes from './login.module.css';
 
 export default function LoginPage() {
   const {
     handleSubmit,
     register,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm();
-
   const navigate = useNavigate();
   const { user, login } = useAuth();
   const [params] = useSearchParams();
   const returnUrl = params.get('returnUrl');
 
   useEffect(() => {
-    if (!user) return;
-    returnUrl ? navigate(returnUrl) : navigate('/');
+    if (user) navigate(safeReturnUrl(returnUrl), { replace: true });
   }, [navigate, returnUrl, user]);
 
-  const submit = async ({ email, password }) => {
-    await login(email, password);
-  };
-
   return (
-    <div className={classes.container}>
-      {/* Left Side Image */}
-      <div className={classes.imageContainer}>
-        <img src={loginImage} alt="Login Illustration" className={classes.image} />
-      </div>
-
-      {/* Right Side Login Box */}
-      <div className={classes.loginBox}>
-        <h2 className={classes.title}>Sign in</h2>
-
-        <form onSubmit={handleSubmit(submit)} noValidate>
-          <label className={classes.label}>Email</label>
-          <input
+    <div className={`${page.page} ${classes.layout}`}>
+      <img src={loginImage} alt="" className={classes.image} />
+      <div className={page.card}>
+        <Title title="Sign in" />
+        <form
+          className={page.form}
+          onSubmit={handleSubmit(({ email, password }) =>
+            login(email, password)
+          )}
+          noValidate
+        >
+          <Input
             type="email"
-            placeholder="your@email.com"
+            label="Email"
+            autoComplete="email"
             {...register('email', { required: true })}
-            className={classes.input}
+            error={errors.email}
           />
-          {errors.email && <p className={classes.error}>Email is required</p>}
-
-          <label className={classes.label}>Password</label>
-          <input
+          <Input
             type="password"
-            placeholder="••••••••"
+            label="Password"
+            autoComplete="current-password"
             {...register('password', { required: true })}
-            className={classes.input}
+            error={errors.password}
           />
-          {errors.password && <p className={classes.error}>Password is required</p>}
-
-          {/* <div className={classes.checkboxContainer}>
-            <input type="checkbox" id="updates" className={classes.checkbox} />
-            <label htmlFor="updates"> I want to receive updates via email</label>
-          </div> */}
-
-          <button type="submit" className={classes.button}>Sign in</button>
-          <div className={classes.register}>
-            Don't have an account? <Link to={`/register${returnUrl ? '?returnUrl=' + returnUrl : ''}`}>Sign up</Link>
-          </div>
-
-          {/* <div className={classes.divider}>or</div> */}
-
-          {/* Google Login */}
-          {/* <button type="button" className={`${classes.socialButton} ${classes.google}`}> */}
-            {/* <FaGoogle className={classes.icon} /> */}
-            {/* Sign in with Google */}
-          {/* </button> */}
-
-          {/* Facebook Login */}
-          {/* <button type="button" className={`${classes.socialButton} ${classes.facebook}`}> */}
-            {/* <FaFacebook className={classes.icon} /> */}
-            {/* Sign in with Facebook */}
-          {/* </button> */}
-
-          
+          <Button
+            type="submit"
+            text={isSubmitting ? 'Please wait...' : 'Sign in'}
+            disabled={isSubmitting}
+          />
+          <p className={page.hint}>
+            Don't have an account?{' '}
+            <Link to={withReturnUrl('/register', returnUrl)}>Sign up</Link>
+          </p>
         </form>
       </div>
     </div>
