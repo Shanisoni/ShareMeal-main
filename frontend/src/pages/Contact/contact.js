@@ -3,6 +3,7 @@ import emailjs from '@emailjs/browser';
 import { useForm } from 'react-hook-form';
 import { toast } from 'react-toastify';
 import Button from '../../components/Button/Button';
+import Icon from '../../components/Icon/Icon';
 import Input from '../../components/Input/Input';
 import Title from '../../components/Title/Title';
 import { EMAIL } from '../../constants/patterns';
@@ -29,7 +30,7 @@ export default function ContactPage() {
         EMAILJS_SERVICE,
         EMAILJS_TEMPLATE,
         form.current,
-        EMAILJS_PUBLIC_KEY
+        EMAILJS_PUBLIC_KEY,
       );
       toast.success('Message sent successfully!');
       reset();
@@ -47,7 +48,7 @@ export default function ContactPage() {
         />
         <h1>Contact Me</h1>
         <p>
-          Email:{' '}
+          <Icon name="email" />{' '}
           <a href="mailto:shanisoni7084@gmail.com">shanisoni7084@gmail.com</a>
         </p>
       </div>
@@ -62,29 +63,34 @@ export default function ContactPage() {
           <Input
             type="email"
             label="Your Email"
+            icon="email"
             autoComplete="email"
             {...register('from_email', { required: true, pattern: EMAIL })}
             error={errors.from_email}
           />
           <Input
             label="Your Name"
+            icon="user"
             autoComplete="name"
             {...register('from_name', { required: true })}
             error={errors.from_name}
           />
           <Input
             label="Subject"
+            icon="edit"
             {...register('subject', { required: true })}
             error={errors.subject}
           />
           <Input
             multiline
             label="Message"
+            icon="message"
             {...register('message', { required: true })}
             error={errors.message}
           />
           <Button
             type="submit"
+            icon="send"
             text={isSubmitting ? 'Sending...' : 'Send'}
             disabled={isSubmitting}
           />

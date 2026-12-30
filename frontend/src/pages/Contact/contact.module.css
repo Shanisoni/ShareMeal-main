@@ -14,11 +14,11 @@
 }
 
 .intro h1 {
-  font-size: clamp(2rem, 5vw, 3rem);
+  font-size: var(--font-size-3xl);
 }
 
 .intro a {
-  color: var(--highlight);
+  color: var(--color-highlight);
   overflow-wrap: anywhere;
 }
 
