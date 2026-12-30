@@ -24,7 +24,7 @@ export default function HomePage() {
     useCallback(() => {
       if (tag) return getAllByTag(tag, pageNumber);
       return searchTerm ? search(searchTerm, pageNumber) : getAll(pageNumber);
-    }, [searchTerm, tag, pageNumber])
+    }, [searchTerm, tag, pageNumber]),
   );
 
   return (
@@ -39,6 +39,7 @@ export default function HomePage() {
           message="No food found"
           linkRoute="/homepage"
           linkText="Show All Food"
+          linkIcon="food"
         />
       ) : (
         <>
