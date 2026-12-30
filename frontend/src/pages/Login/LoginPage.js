@@ -33,13 +33,14 @@ export default function LoginPage() {
         <form
           className={page.form}
           onSubmit={handleSubmit(({ email, password }) =>
-            login(email, password)
+            login(email, password),
           )}
           noValidate
         >
           <Input
             type="email"
             label="Email"
+            icon="email"
             autoComplete="email"
             {...register('email', { required: true })}
             error={errors.email}
@@ -47,12 +48,14 @@ export default function LoginPage() {
           <Input
             type="password"
             label="Password"
+            icon="password"
             autoComplete="current-password"
             {...register('password', { required: true })}
             error={errors.password}
           />
           <Button
             type="submit"
+            icon="login"
             text={isSubmitting ? 'Please wait...' : 'Sign in'}
             disabled={isSubmitting}
           />
