@@ -1,64 +1,39 @@
-import React from "react";
-import { useAuth } from "../../hooks/useAuth";
-import classes from "./dashboard.module.css";
-import { Link } from "react-router-dom";
+import { Link } from 'react-router-dom';
+import Title from '../../components/Title/Title';
+import { useAuth } from '../../hooks/useAuth';
+import page from '../../styles/page.module.css';
+import classes from './dashboard.module.css';
 
 export default function Dashboard() {
   const { user } = useAuth();
-  const allItems = [
-    // {
-    //   title: "Orders",
-    //   imageUrl: "/icons/orders.svg",
-    //   url: "/orders",
-    //   bgColor: "#ec407a",
-    //   color: "white",
-    // },
-
+  const items = [
+    { title: 'Orders', icon: 'orders', url: '/orders', color: '#c2255c' },
+    { title: 'Profile', icon: 'profile', url: '/profile', color: '#1565c0' },
     {
-      title: "Profile",
-      imageUrl: "/icons/profile.svg",
-      url: "/profile",
-      bgColor: "#1565c0",
-      color: "white",
+      title: user.isAdmin ? 'All Food' : 'My Food',
+      icon: 'foods',
+      url: '/admin/foods',
+      color: '#9c36b5',
     },
-    {
-      title: "Foods",
-      imageUrl: "/icons/foods.svg",
-      url: "/admin/foods",
-      forAdmin: true,
-      bgColor: "#e040fb",
-      color: "white",
-    },
+    ...(user.isAdmin
+      ? [{ title: 'Users', icon: 'users', url: '/admin/users', color: '#087f5b' }]
+      : []),
   ];
-  if (user.isAdmin) {
-    allItems.push({
-      title: "Users",
-      imageUrl: "/icons/users.svg",
-      url: "/admin/users",
-      forAdmin: true,
-      bgColor: "#00bfa5",
-      color: "white",
-    });
-  }
+
   return (
-   
-    <div className={classes.container}>
+    <div className={page.page}>
+      <Title title="Dashboard" />
       <div className={classes.menu}>
-        {allItems
-          .filter((item) => user.isAdmin || !item.forAdmin || !user.isAdmin)
-          .map((item) => (
-            <Link
-              key={item.title}
-              to={item.url}
-              style={{
-                backgroundColor: item.bgColor,
-                color: item.color,
-              }}
-            >
-              <img src={item.imageUrl} alt={item.title} />
-              <h2>{item.title}</h2>
-            </Link>
-          ))}
+        {items.map(item => (
+          <Link
+            key={item.url}
+            to={item.url}
+            style={{ backgroundColor: item.color }}
+          >
+            <img src={`/icons/${item.icon}.svg`} alt="" />
+            <h2>{item.title}</h2>
+          </Link>
+        ))}
       </div>
     </div>
   );
