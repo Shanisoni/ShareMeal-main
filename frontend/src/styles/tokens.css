@@ -1,0 +1,105 @@
+/*
+ * Design tokens: the only place where colors, font sizes, corners and shadows
+ * are written as values. Everywhere else use the names, for example
+ * color: var(--color-text). "npm run lint:styles" checks this.
+ */
+:root {
+  color-scheme: dark;
+
+  /* Backgrounds */
+  --color-bg: #000319;
+  --color-surface: #0d1330;
+  --color-surface-raised: #161f45;
+  --color-header: #142a6b;
+  --color-field: rgba(255, 255, 255, 0.08);
+  --color-overlay: rgba(0, 0, 0, 0.6);
+
+  /* Lines */
+  --color-border: rgba(255, 255, 255, 0.16);
+  --color-border-strong: rgba(255, 255, 255, 0.38);
+
+  /* Text */
+  --color-text: #f2f3fa;
+  --color-text-muted: #bec1dd;
+  --color-text-hint: #a5a9c6;
+  --color-on-accent: #ffffff; /* on primary, action and tile colors */
+  --color-on-highlight: #111736;
+
+  /* Brand */
+  --color-primary: #4f46e5;
+  --color-primary-strong: #3730a3;
+  --color-action: #c2410c; /* main buttons */
+  --color-action-strong: #9a3412;
+  --color-highlight: #fdb62a; /* links, active and focused things */
+  --color-highlight-strong: #ffd700;
+
+  /* Meaning. "soft" is the background of a badge in that color. */
+  --color-success: #51cf66;
+  --color-success-soft: rgba(81, 207, 102, 0.16);
+  --color-warning: #fdb62a;
+  --color-warning-soft: rgba(253, 182, 42, 0.16);
+  --color-danger: #ff8787;
+  --color-danger-soft: rgba(255, 135, 135, 0.16);
+  --color-info: #74c0fc;
+  --color-info-soft: rgba(116, 192, 252, 0.16);
+
+  /* Dashboard tiles */
+  --color-tile-orders: #c2255c;
+  --color-tile-profile: #1565c0;
+  --color-tile-food: #9c36b5;
+  --color-tile-requests: #a14a00;
+  --color-tile-users: #087f5b;
+
+  /* Fonts */
+  --font-body: 'Helvetica Neue', Arial, sans-serif;
+  --font-heading: 'Montserrat Alternates', 'Helvetica Neue', Arial, sans-serif;
+
+  /* Font sizes. 1rem is 18px, and 16px on phones. */
+  --font-size-root: 18px;
+  --font-size-xs: 0.75rem; /* counters */
+  --font-size-sm: 0.875rem; /* small notes, badges */
+  --font-size-md: 1rem; /* normal text, buttons */
+  --font-size-lg: 1.15rem; /* card titles, totals */
+  --font-size-xl: 1.4rem; /* section titles, logo */
+  --font-size-2xl: 1.85rem; /* page titles */
+  --font-size-3xl: clamp(1.85rem, 4.5vw, 2.8rem); /* home page sections */
+  --font-size-display: clamp(2.6rem, 6vw, 4.3rem); /* home page title */
+  /* Below 16px an iPhone zooms the page in when a field is tapped. */
+  --font-size-field: max(16px, 1rem);
+
+  --font-weight-normal: 400;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  --line-height-tight: 1.2;
+  --line-height-normal: 1.5;
+
+  /* Icon sizes */
+  --icon-size-sm: 1rem;
+  --icon-size-md: 1.25rem;
+  --icon-size-lg: 1.6rem;
+  --icon-size-xl: 3rem;
+
+  /* Corners */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-full: 999px;
+
+  /* Shadows and gradients */
+  --shadow-action: 0 5px 15px rgba(194, 65, 12, 0.35);
+  --gradient-action: linear-gradient(
+    135deg,
+    var(--color-action),
+    var(--color-action-strong)
+  );
+
+  /* The smallest comfortable size for a finger */
+  --size-touch: 44px;
+}
+
+@media (max-width: 480px) {
+  :root {
+    --font-size-root: 16px;
+  }
+}
