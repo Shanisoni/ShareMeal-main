@@ -1,35 +1,27 @@
 import axios from 'axios';
 
-export const createOrder = async order => {
-  try {
-    const { data } = axios.post('/api/orders/create', order);
-    return data;
-  } catch (error) {}
-};
+const get = async path => (await axios.get(`/api/orders${path}`)).data;
 
-export const getNewOrderForCurrentUser = async () => {
-  const { data } = await axios.get('/api/orders/newOrderForCurrentUser');
-  return data;
-};
+export const createOrder = async order =>
+  (await axios.post('/api/orders/create', order)).data;
 
-export const pay = async paymentId => {
-  try {
-    const { data } = await axios.put('/api/orders/pay', { paymentId });
-    return data;
-  } catch (error) {}
-};
+export const getNewOrderForCurrentUser = () => get('/newOrderForCurrentUser');
 
-export const trackOrderById = async orderId => {
-  const { data } = await axios.get('/api/orders/track/' + orderId);
-  return data;
-};
+export const confirmFreeOrder = async () =>
+  (await axios.put('/api/orders/confirmFree')).data;
 
-export const getAll = async state => {
-  const { data } = await axios.get(`/api/orders/${state ?? ''}`);
-  return data;
-};
+export const createPaypalOrder = async () =>
+  (await axios.post('/api/orders/paypal/create')).data;
 
-export const getAllStatus = async () => {
-  const { data } = await axios.get(`/api/orders/allstatus`);
-  return data;
-};
+export const capturePaypalOrder = async paypalOrderId =>
+  (await axios.post('/api/orders/paypal/capture', { paypalOrderId })).data;
+
+export const trackOrderById = orderId =>
+  get(`/track/${encodeURIComponent(orderId)}`);
+
+export const getAll = status => get(`/${status ?? ''}`);
+
+export const getAllStatus = () => get('/allstatus');
+
+export const getPaymentConfig = async () =>
+  (await axios.get('/api/config')).data;

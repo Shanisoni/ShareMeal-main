@@ -1,49 +1,24 @@
 import axios from 'axios';
 
-export const getAll = async () => {
-  const { data } = await axios.get('/api/foods');
-  return data;
-};
+const get = async path => (await axios.get(`/api/foods${path}`)).data;
 
+export const getAll = () => get('');
 
-export const search = async searchTerm => {
-  const { data } = await axios.get('/api/foods/search/' + searchTerm);
-  return data;
-};
+export const search = term => get(`/search/${encodeURIComponent(term)}`);
 
+export const getAllTags = () => get('/tags');
 
-export const getAllTags = async () => {
-  const { data } = await axios.get('/api/foods/tags');
-  return data;
-};
+export const getAllByTag = tag =>
+  tag === 'All' ? getAll() : get(`/tag/${encodeURIComponent(tag)}`);
 
+export const getById = foodId => get(`/${encodeURIComponent(foodId)}`);
 
+/** Food the visitor may change: their own, or everything for an admin. */
+export const getMine = term =>
+  get(`/mine/${term ? encodeURIComponent(term) : ''}`);
 
+export const deleteById = foodId => axios.delete(`/api/foods/${foodId}`);
 
+export const update = food => axios.put('/api/foods', food);
 
-
-export const getAllByTag = async tag => {
-  if (tag === 'All') return getAll();
-  const { data } = await axios.get('/api/foods/tag/' + tag);
-  return data;
-};
-
-
-export const getById = async foodId => {
-  const { data } = await axios.get('/api/foods/' + foodId);
-  return data;
-};
-
-
-export async function deleteById(foodId) {
-  await axios.delete('/api/foods/' + foodId);
-}
-
-export async function update(food) {
-  await axios.put('/api/foods', food);
-}
-
-export async function add(food) {
-  const { data } = await axios.post('/api/foods', food);
-  return data;
-}
+export const add = async food => (await axios.post('/api/foods', food)).data;
