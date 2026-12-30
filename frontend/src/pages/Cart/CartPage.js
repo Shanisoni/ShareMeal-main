@@ -1,5 +1,6 @@
-import { FaTrashAlt } from 'react-icons/fa';
 import { Link } from 'react-router-dom';
+import Button from '../../components/Button/Button';
+import Icon from '../../components/Icon/Icon';
 import NotFound from '../../components/NotFound/NotFound';
 import Price from '../../components/Price/Price';
 import Title from '../../components/Title/Title';
@@ -17,8 +18,10 @@ export default function CartPage() {
     return (
       <NotFound
         message="Your cart is empty"
+        icon="cart"
         linkRoute="/homepage"
         linkText="Find Food"
+        linkIcon="food"
       />
     );
   }
@@ -54,7 +57,7 @@ export default function CartPage() {
               aria-label={`Remove ${item.food.name}`}
               onClick={() => removeFromCart(item.food.id)}
             >
-              <FaTrashAlt aria-hidden="true" />
+              <Icon name="delete" size="md" />
             </button>
           </li>
         ))}
@@ -70,9 +73,7 @@ export default function CartPage() {
             <Price price={cart.totalPrice} />
           </strong>
         </p>
-        <Link to="/checkout" className={classes.checkout}>
-          Proceed to Checkout
-        </Link>
+        <Button to="/checkout" text="Proceed to Checkout" icon="continue" />
       </div>
     </div>
   );

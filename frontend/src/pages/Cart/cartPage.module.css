@@ -14,7 +14,7 @@
 .item img {
   width: 4.8rem;
   height: 4.8rem;
-  border-radius: 50%;
+  border-radius: var(--radius-full);
   object-fit: cover;
 }
 
@@ -26,8 +26,8 @@
 }
 
 .name {
-  font-size: 1.15rem;
-  font-weight: 700;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
   overflow-wrap: anywhere;
 }
 
@@ -39,53 +39,38 @@
   display: flex;
   align-items: center;
   gap: 1rem;
-  color: var(--good);
-  font-weight: 700;
+  color: var(--color-success);
+  font-weight: var(--font-weight-bold);
 }
 
 .amount select {
   min-height: 40px;
   padding: 0.3rem 0.6rem;
-  background: var(--surface-strong);
-  border: 1px solid rgba(255, 255, 255, 0.38);
-  border-radius: 6px;
-  color: var(--text);
-  font-size: 16px;
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  font-size: var(--font-size-field);
 }
 
 .remove {
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: var(--size-touch);
+  height: var(--size-touch);
   background: none;
   border: none;
-  color: var(--danger);
+  color: var(--color-danger);
   cursor: pointer;
-  font-size: 1.3rem;
 }
 
 .remove:hover {
-  color: white;
+  color: var(--color-text);
 }
 
 .summary {
   display: grid;
   gap: 0.6rem;
   justify-items: center;
-  font-size: 1.15rem;
-}
-
-.checkout {
-  margin-top: 0.5rem;
-  padding: 0.8rem 1.8rem;
-  background: linear-gradient(135deg, var(--action), var(--action-strong));
-  border-radius: 50px;
-  color: white;
-  font-size: 1.05rem;
-  font-weight: 700;
-}
-
-.checkout:hover {
-  filter: brightness(1.12);
+  font-size: var(--font-size-lg);
 }
