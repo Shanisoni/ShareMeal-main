@@ -2,7 +2,11 @@ import { createContext, useContext, useEffect, useState } from 'react';
 
 const CartContext = createContext(null);
 const CART_KEY = 'cart';
-export const MAX_QUANTITY = 10;
+const MAX_QUANTITY = 10;
+
+/** How many of this food one order can have. */
+export const maxQuantity = food =>
+  Math.min(MAX_QUANTITY, food.portions ?? MAX_QUANTITY);
 
 const readSavedItems = () => {
   try {
@@ -42,7 +46,7 @@ export default function CartProvider({ children }) {
     setItems(old => {
       const existing = old.find(item => item.food.id === food.id);
       if (!existing) return [...old, withQuantity(food, 1)];
-      const quantity = Math.min(existing.quantity + 1, MAX_QUANTITY);
+      const quantity = Math.min(existing.quantity + 1, maxQuantity(food));
       return old.map(item =>
         item === existing ? withQuantity(food, quantity) : item
       );

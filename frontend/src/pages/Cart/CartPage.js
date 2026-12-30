@@ -3,11 +3,12 @@ import { Link } from 'react-router-dom';
 import NotFound from '../../components/NotFound/NotFound';
 import Price from '../../components/Price/Price';
 import Title from '../../components/Title/Title';
-import { MAX_QUANTITY, useCart } from '../../hooks/useCart';
+import { maxQuantity, useCart } from '../../hooks/useCart';
 import page from '../../styles/page.module.css';
 import classes from './cartPage.module.css';
 
-const QUANTITIES = Array.from({ length: MAX_QUANTITY }, (_, index) => index + 1);
+const quantitiesFor = food =>
+  Array.from({ length: maxQuantity(food) }, (_, index) => index + 1);
 
 export default function CartPage() {
   const { cart, removeFromCart, changeQuantity } = useCart();
@@ -41,7 +42,7 @@ export default function CartPage() {
                     changeQuantity(item, Number(event.target.value))
                   }
                 >
-                  {QUANTITIES.map(quantity => (
+                  {quantitiesFor(item.food).map(quantity => (
                     <option key={quantity}>{quantity}</option>
                   ))}
                 </select>
