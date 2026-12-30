@@ -47,18 +47,19 @@ function FoodForm({ food }) {
   const {
     handleSubmit,
     register,
-    formState: { errors, isSubmitting },
+    formState: { errors, isSubmitting, dirtyFields },
   } = useForm({
     defaultValues: food
       ? {
           name: food.name,
           price: food.price,
           quantity: food.quantity,
+          portions: food.portions,
           tags: food.tags.join(', '),
           origins: food.origins.join(', '),
           cookTime: food.cookTime,
         }
-      : { price: 0 },
+      : { price: 0, portions: 1 },
   });
 
   const upload = async event => {
@@ -90,7 +91,13 @@ function FoodForm({ food }) {
 
     try {
       if (food) {
-        await update({ ...values, id: food.id, imageUrl });
+        await update({
+          ...values,
+          // Orders lower this number too, so only send it when it was changed.
+          portions: dirtyFields.portions ? values.portions : undefined,
+          id: food.id,
+          imageUrl,
+        });
         toast.success(`"${values.name}" updated`);
       } else {
         await add({ ...values, imageUrl });
@@ -157,6 +164,22 @@ function FoodForm({ food }) {
             />
           </div>
           <Input
+            type="number"
+            min={food ? 0 : 1}
+            max="1000"
+            step="1"
+            label="Portions (how many people can order)"
+            {...register('portions', {
+              required: true,
+              min: {
+                value: food ? 0 : 1,
+                message: food ? 'Cannot be below 0' : 'At least 1',
+              },
+              max: { value: 1000, message: 'At most 1000' },
+            })}
+            error={errors.portions}
+          />
+          <Input
             label="City"
             {...register('tags', { required: true })}
             error={errors.tags}
@@ -172,6 +195,9 @@ function FoodForm({ food }) {
             {...register('cookTime', { required: true })}
             error={errors.cookTime}
           />
+          <p className={page.hint}>
+            People who order this food can see your name and email.
+          </p>
           <Button
             type="submit"
             text={food ? 'Update' : 'Donate'}
