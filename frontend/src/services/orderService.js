@@ -1,6 +1,7 @@
 import axios from 'axios';
 
-const get = async path => (await axios.get(`/api/orders${path}`)).data;
+const get = async (path, page) =>
+  (await axios.get(`/api/orders${path}`, { params: { page } })).data;
 
 export const createOrder = async order =>
   (await axios.post('/api/orders/create', order)).data;
@@ -19,7 +20,10 @@ export const capturePaypalOrder = async paypalOrderId =>
 export const trackOrderById = orderId =>
   get(`/track/${encodeURIComponent(orderId)}`);
 
-export const getAll = status => get(`/${status ?? ''}`);
+export const getAll = (status, page) => get(`/${status ?? ''}`, page);
+
+/** Orders other people made for food this user listed. */
+export const getReceived = page => get('/received', page);
 
 export const getAllStatus = () => get('/allstatus');
 
