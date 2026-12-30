@@ -1,6 +1,8 @@
 import { useCallback } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
+import Button from '../../components/Button/Button';
+import Icon from '../../components/Icon/Icon';
 import Loading from '../../components/Loading/Loading';
 import NotFound from '../../components/NotFound/NotFound';
 import Pagination, { usePage } from '../../components/Pagination/Pagination';
@@ -18,15 +20,11 @@ export default function FoodsAdminPage() {
   const { user } = useAuth();
   const { searchTerm } = useParams();
   const pageNumber = usePage();
-  const {
-    data,
-    error,
-    retry,
-  } = useLoad(
+  const { data, error, retry } = useLoad(
     useCallback(
       () => getMine(searchTerm, pageNumber),
-      [searchTerm, pageNumber]
-    )
+      [searchTerm, pageNumber],
+    ),
   );
 
   const deleteFood = async food => {
@@ -50,9 +48,9 @@ export default function FoodsAdminPage() {
         defaultRoute="/admin/foods"
         placeholder="Search food"
       />
-      <Link to="/admin/addFood" className={classes.add}>
-        Donate Food +
-      </Link>
+      <div className={classes.add}>
+        <Button to="/admin/addFood" text="Donate Food" icon="donate" />
+      </div>
 
       {!data ? (
         <Loading error={error} onRetry={retry} />
@@ -63,6 +61,8 @@ export default function FoodsAdminPage() {
           }
           linkRoute={searchTerm ? '/admin/foods' : '/admin/addFood'}
           linkText={searchTerm ? 'Show All' : 'Donate Food'}
+          linkIcon={searchTerm ? 'food' : 'donate'}
+          icon={searchTerm ? 'notFound' : 'food'}
         />
       ) : (
         <ul className={classes.list}>
@@ -71,13 +71,16 @@ export default function FoodsAdminPage() {
               <img src={food.imageUrl} alt="" />
               <div className={classes.name}>
                 <Link to={`/food/${food.id}`}>{food.name}</Link>
-                <small>{portionsText(food.portions)}</small>
+                <small>
+                  <Icon name="portions" /> {portionsText(food.portions)}
+                </small>
               </div>
               <Link
                 to={`/admin/editFood/${food.id}`}
                 className={classes.action}
                 aria-label={`Edit ${food.name}`}
               >
+                <Icon name="edit" />
                 Edit
               </Link>
               <button
@@ -85,6 +88,7 @@ export default function FoodsAdminPage() {
                 onClick={() => deleteFood(food)}
                 aria-label={`Delete ${food.name}`}
               >
+                <Icon name="delete" />
                 Delete
               </button>
             </li>
