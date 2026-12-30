@@ -1,82 +1,78 @@
-import { getClient } from '../config/mail.config.js';
+import { getClient, isMailReady } from '../config/mail.config.js';
 
-export const sendEmailReceipt = function (order) {
-  const mailClient = getClient();
+/** Never throws: a mail problem must not undo a paid order. */
+export const sendEmailReceipt = async (order, user) => {
+  if (!isMailReady()) return;
+  const domain = process.env.MAILGUN_DOMAIN;
 
-  mailClient.messages
-    .create('sandbox80bf0ab584cb42dbbf5cf0e9a249e188.mailgun.org', {
-      from: 'orders@foodmine.com',
-      to: order.user.email,
-      subject: `Order ${order.id} is being processed`,
+  try {
+    await getClient().messages.create(domain, {
+      from: process.env.MAIL_FROM || `ShareMeal <orders@${domain}>`,
+      to: user.email,
+      subject: `Your ShareMeal order ${order.id}`,
       html: getReceiptHtml(order),
-    })
-    .then(msg => console.log(msg)) //success
-    .catch(err => console.log(err)); //fail;
+    });
+  } catch (error) {
+    console.error(`Email for order ${order.id} was not sent:`, error.message);
+  }
 };
 
-const getReceiptHtml = function (order) {
+const escapeHtml = value =>
+  String(value).replace(
+    /[&<>"']/g,
+    character =>
+      ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[
+        character
+      ]
+  );
+
+const money = amount => `$${amount.toFixed(2)}`;
+
+const getReceiptHtml = order => {
+  const rows = order.items
+    .map(
+      item => `
+        <tr>
+          <td>${escapeHtml(item.name)}</td>
+          <td>${money(item.price / item.quantity)}</td>
+          <td>${item.quantity}</td>
+          <td>${money(item.price)}</td>
+        </tr>`
+    )
+    .join('');
+
   return `
   <html>
     <head>
       <style>
-      table {
-        border-collapse: collapse;
-        max-width:35rem;
-        width: 100%;
-      }
-      th, td{
-        text-align: left;
-        padding: 8px;
-      }
-      th{
-        border-bottom: 1px solid #dddddd;
-      }
+        table { border-collapse: collapse; max-width: 35rem; width: 100%; }
+        th, td { text-align: left; padding: 8px; }
+        th { border-bottom: 1px solid #dddddd; }
       </style>
     </head>
     <body>
-      <h1>Order Payment Confirmation</h1>
-      <p>Dear ${order.name},</p>
-      <p>Thank you for choosing us! Your order has been successfully paid and is now being processed.</p>
+      <h1>Order confirmed</h1>
+      <p>Dear ${escapeHtml(order.name)},</p>
+      <p>Thank you for using ShareMeal! We have received your order.</p>
       <p><strong>Tracking ID:</strong> ${order.id}</p>
-      <p><strong>Order Date:</strong> ${order.createdAt
+      <p><strong>Order date:</strong> ${order.createdAt
         .toISOString()
         .replace('T', ' ')
-        .substr(0, 16)}</p>
-        <h2>Order Details</h2>
-        <table>
+        .slice(0, 16)} UTC</p>
+      <h2>Order details</h2>
+      <table>
         <thead>
-          <tr>
-            <th>Item</th>
-            <th>Unit Price</th>
-            <th>Quantity</th>
-            <th>Total Price</th>
-          </tr>
+          <tr><th>Item</th><th>Unit price</th><th>Quantity</th><th>Total</th></tr>
         </thead>
-        <tbody>
-        ${order.items
-          .map(
-            item =>
-              `
-            <tr>
-            <td>${item.food.name}</td>
-            <td>$${item.food.price}</td>
-            <td>${item.quantity}</td>    
-            <td>$${item.price.toFixed(2)}</td>
-            </tr>
-            `
-          )
-          .join('\n')}
-          </tbody>
-          <tfoot>
+        <tbody>${rows}</tbody>
+        <tfoot>
           <tr>
-          <td colspan="3"><strong>Total:</strong></td>
-          <td>$${order.totalPrice}</td>
+            <td colspan="3"><strong>Total:</strong></td>
+            <td>${money(order.totalPrice)}</td>
           </tr>
-          </tfoot>
-          </table>
-          <p><strong>Shipping Address:</strong> ${order.address}</p>
-        </body>
-      </html>
-    
-    `;
+        </tfoot>
+      </table>
+      <p><strong>Address:</strong> ${escapeHtml(order.address)}</p>
+    </body>
+  </html>`;
 };
