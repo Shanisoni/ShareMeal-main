@@ -1,83 +1,79 @@
-import React, { useEffect, useState } from 'react';
+import { useCallback } from 'react';
+import { FaHeart } from 'react-icons/fa';
+import { FaLocationDot } from 'react-icons/fa6';
 import { useNavigate, useParams } from 'react-router-dom';
+import Button from '../../components/Button/Button';
+import Loading from '../../components/Loading/Loading';
+import NotFound from '../../components/NotFound/NotFound';
 import Price from '../../components/Price/Price';
 import StarRating from '../../components/StarRating/StarRating';
 import Tags from '../../components/Tags/Tags';
 import { useCart } from '../../hooks/useCart';
+import { useLoad } from '../../hooks/useLoad';
 import { getById } from '../../services/foodService';
+import page from '../../styles/page.module.css';
+import { expiryText } from '../../utils/expiryText';
 import classes from './foodPage.module.css';
-import NotFound from '../../components/NotFound/NotFound';
+
 export default function FoodPage() {
-  const [food, setFood] = useState({});
   const { id } = useParams();
   const { addToCart } = useCart();
   const navigate = useNavigate();
+  const {
+    data: food,
+    error,
+    notFound,
+    retry,
+  } = useLoad(useCallback(() => getById(id), [id]));
+
+  if (notFound) {
+    return (
+      <NotFound
+        message="Food not found"
+        linkRoute="/homepage"
+        linkText="Show All Food"
+      />
+    );
+  }
+  if (!food) return <Loading error={error} onRetry={retry} />;
+
   const handleAddToCart = () => {
     addToCart(food);
     navigate('/cart');
   };
 
-
-  
-  useEffect(() => {
-    getById(id).then(setFood);
-  }, [id]);
   return (
-    <>
-      {!food ? (
-        <NotFound message="Food Not Found!" linkText="Back To Homepage" />
-      ) : (
-        <div className={classes.container}>
-          <img
-            className={classes.image}
-            src={`${food.imageUrl}`}
-            alt={food.name}
-          />
+    <div className={`${page.page} ${page.columns}`}>
+      <img className={classes.image} src={food.imageUrl} alt={food.name} />
 
-          <div className={classes.details}>
-            <div className={classes.header}>
-              <span className={classes.name}>{food.name}</span>
-              <span
-                className={`${classes.favorite} ${
-                  food.favorite ? '' : classes.not
-                }`}
-              >
-                ❤
-              </span>
-            </div>
-            <div className={classes.rating}>
-              <StarRating stars={food.stars} size={25} />
-            </div>
-
-            <div className={classes.origins}>
-              {food.origins?.map(origin => (
-                <span key={origin}>{origin}</span>
-              ))}
-            </div>
-
-            <div className={classes.tags}>
-              {food.tags && (
-                <Tags
-                  tags={food.tags.map(tag => ({ name: tag }))}
-                  forFoodPage={true}
-                />
-              )}
-            </div>
-
-            <div className={classes.cook_time}>
-              <span>
-                Time to cook about <strong>{food.cookTime}</strong> minutes
-              </span>
-            </div>
-
-            <div className={classes.price}>
-              <Price price={food.price} />
-            </div>
-
-            <button onClick={handleAddToCart}>Add To Cart</button>
-          </div>
+      <div className={`${page.card} ${classes.details}`}>
+        <div className={classes.header}>
+          <h1>{food.name}</h1>
+          {food.favorite && (
+            <FaHeart className={classes.favorite} aria-label="Favorite" />
+          )}
         </div>
-      )}
-    </>
+        <StarRating stars={food.stars} size={25} />
+        <p className={classes.place}>
+          <FaLocationDot aria-hidden="true" /> {food.origins.join(', ')}
+        </p>
+        <Tags tags={food.tags.map(tag => ({ name: tag }))} forFoodPage />
+        <dl className={classes.facts}>
+          <dt>Best within</dt>
+          <dd>{expiryText(food.cookTime)}</dd>
+          {food.quantity > 0 && (
+            <>
+              <dt>Quantity</dt>
+              <dd>{food.quantity} kg</dd>
+            </>
+          )}
+          <dt>Price</dt>
+          <dd className={classes.price}>
+            <Price price={food.price} />
+          </dd>
+        </dl>
+        <Button text="Add To Cart" onClick={handleAddToCart} />
+      </div>
+    </div>
   );
 }
