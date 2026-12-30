@@ -31,3 +31,11 @@ Add the names from `backend/.env.example` under **Environment**.
 
 `/api/health` answers `ok` when the database is connected. If it does not, the
 Render logs say what is missing.
+
+## Colors, font sizes and icons
+
+- Colors, font sizes and corners live in `frontend/src/styles/tokens.css`. Use
+  the names, for example `color: var(--color-text)`.
+- Icons live in `frontend/src/components/Icon/icons.js`. Use them as
+  `<Icon name="cart" />`.
+- `npm run lint:styles` in `frontend` finds values that are not tokens.
