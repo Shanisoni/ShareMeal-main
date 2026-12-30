@@ -1,96 +1,86 @@
-import React, { useEffect, useReducer } from 'react';
+import { useCallback } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { getAll, getAllStatus } from '../../services/orderService';
-import classes from './ordersPage.module.css';
-import Title from '../../components/Title/Title';
 import DateTime from '../../components/DateTime/DateTime';
-import Price from '../../components/Price/Price';
+import Loading from '../../components/Loading/Loading';
 import NotFound from '../../components/NotFound/NotFound';
+import Price from '../../components/Price/Price';
+import Title from '../../components/Title/Title';
+import { STATUS_LABELS } from '../../constants/orderStatus';
+import { useLoad } from '../../hooks/useLoad';
+import { getAll, getAllStatus } from '../../services/orderService';
+import page from '../../styles/page.module.css';
+import classes from './ordersPage.module.css';
 
-const initialState = {};
-const reducer = (state, action) => {
-  const { type, payload } = action;
-  switch (type) {
-    case 'ALL_STATUS_FETCHED':
-      return { ...state, allStatus: payload };
-    case 'ORDERS_FETCHED':
-      return { ...state, orders: payload };
-    default:
-      return state;
-  }
-};
+const label = status => STATUS_LABELS[status] ?? status;
 
 export default function OrdersPage() {
-  const [{ allStatus, orders }, dispatch] = useReducer(reducer, initialState);
-
   const { filter } = useParams();
-
-  useEffect(() => {
-    getAllStatus().then(status => {
-      dispatch({ type: 'ALL_STATUS_FETCHED', payload: status });
-    });
-    getAll(filter).then(orders => {
-      dispatch({ type: 'ORDERS_FETCHED', payload: orders });
-    });
-  }, [filter]);
+  const { data: statuses } = useLoad(getAllStatus);
+  const {
+    data: orders,
+    error,
+    retry,
+  } = useLoad(useCallback(() => getAll(filter), [filter]));
 
   return (
-    <div className={classes.container}>
-      <Title title="Orders" margin="1.5rem 0 0 .2rem" fontSize="1.9rem" />
+    <div className={`${page.page} ${page.medium}`}>
+      <Title title="Orders" />
 
-      {allStatus && (
-        <div className={classes.all_status}>
+      {statuses && (
+        <nav className={classes.filters} aria-label="Order status">
           <Link to="/orders" className={!filter ? classes.selected : ''}>
             All
           </Link>
-          {allStatus.map(state => (
+          {statuses.map(status => (
             <Link
-              key={state}
-              className={state === filter ? classes.selected : ''}
-              to={`/orders/${state}`}
+              key={status}
+              to={`/orders/${status}`}
+              className={status === filter ? classes.selected : ''}
             >
-              {state}
+              {label(status)}
             </Link>
           ))}
-        </div>
+        </nav>
       )}
 
-      {orders?.length === 0 && (
+      {!orders ? (
+        <Loading error={error} onRetry={retry} />
+      ) : orders.length === 0 ? (
         <NotFound
-          linkRoute={filter ? '/orders' : '/'}
-          linkText={filter ? 'Show All' : 'Go To Home Page'}
+          message="No orders here"
+          linkRoute={filter ? '/orders' : '/homepage'}
+          linkText={filter ? 'Show All Orders' : 'Find Food'}
         />
-      )}
-
-      {orders &&
-        orders.map(order => (
-          <div key={order.id} className={classes.order_summary}>
-            <div className={classes.header}>
-              <span>{order.id}</span>
-              <span>
+      ) : (
+        <ul className={classes.list}>
+          {orders.map(order => (
+            <li key={order.id} className={page.card}>
+              <div className={classes.row}>
                 <DateTime date={order.createdAt} />
-              </span>
-              <span>{order.status}</span>
-            </div>
-            <div className={classes.items}>
-              {order.items.map(item => (
-                <Link key={item.food.id} to={`/food/${item.food.id}`}>
-                  <img src={item.food.imageUrl} alt={item.food.name} />
+                <span className={classes.status}>{label(order.status)}</span>
+              </div>
+              <p className={classes.names}>
+                {order.items
+                  .map(
+                    item =>
+                      `${item.food?.name ?? item.name ?? 'Food'} × ${
+                        item.quantity
+                      }`
+                  )
+                  .join(', ')}
+              </p>
+              <div className={classes.row}>
+                <Link to={`/track/${order.id}`} className={classes.show}>
+                  Show Order
                 </Link>
-              ))}
-            </div>
-            <div className={classes.footer}>
-              <div>
-                <Link to={`/track/${order.id}`}>Show Order</Link>
-              </div>
-              <div>
-                <span className={classes.price}>
+                <strong>
                   <Price price={order.totalPrice} />
-                </span>
+                </strong>
               </div>
-            </div>
-          </div>
-        ))}
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
