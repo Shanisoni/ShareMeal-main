@@ -1,6 +1,6 @@
 .heading {
-  margin: 0.5rem 0;
-  font-size: 1.15rem;
+  margin: 1.25rem 0 0.5rem;
+  font-size: var(--font-size-lg);
 }
 
 .list {
@@ -12,13 +12,13 @@
   align-items: center;
   gap: 0.9rem;
   padding: 0.75rem 0;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--color-border);
 }
 
 .item img {
   width: 3.2rem;
   height: 3.2rem;
-  border-radius: 50%;
+  border-radius: var(--radius-full);
   object-fit: cover;
 }
 
@@ -34,12 +34,12 @@
 }
 
 .name small {
-  color: var(--muted);
+  color: var(--color-text-muted);
 }
 
 .total {
   display: flex;
   justify-content: space-between;
   padding-top: 0.9rem;
-  font-size: 1.15rem;
+  font-size: var(--font-size-lg);
 }
