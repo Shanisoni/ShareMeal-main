@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import Loading from '../../components/Loading/Loading';
 import NotFound from '../../components/NotFound/NotFound';
+import Pagination, { usePage } from '../../components/Pagination/Pagination';
 import Search from '../../components/Search/Search';
 import Title from '../../components/Title/Title';
 import { useAuth } from '../../hooks/useAuth';
@@ -14,20 +15,26 @@ import classes from './usersPage.module.css';
 
 export default function UsersPage() {
   const { searchTerm } = useParams();
+  const pageNumber = usePage();
   const auth = useAuth();
   const {
-    data: users,
+    data,
     error,
     retry,
     setData,
-  } = useLoad(useCallback(() => getAll(searchTerm), [searchTerm]));
+  } = useLoad(
+    useCallback(() => getAll(searchTerm, pageNumber), [searchTerm, pageNumber])
+  );
 
   const handleToggleBlock = async userId => {
     try {
       const isBlocked = await toggleBlock(userId);
-      setData(old =>
-        old.map(user => (user.id === userId ? { ...user, isBlocked } : user))
-      );
+      setData(old => ({
+        ...old,
+        items: old.items.map(user =>
+          user.id === userId ? { ...user, isBlocked } : user
+        ),
+      }));
     } catch (error) {
       toast.error(errorMessage(error));
     }
@@ -41,9 +48,9 @@ export default function UsersPage() {
         defaultRoute="/admin/users"
         placeholder="Search name or email"
       />
-      {!users ? (
+      {!data ? (
         <Loading error={error} onRetry={retry} />
-      ) : users.length === 0 ? (
+      ) : data.items.length === 0 ? (
         <NotFound
           message="No users found"
           linkRoute="/admin/users"
@@ -51,7 +58,7 @@ export default function UsersPage() {
         />
       ) : (
         <ul className={classes.list}>
-          {users.map(user => (
+          {data.items.map(user => (
             <li key={user.id}>
               <div className={classes.person}>
                 <strong>
@@ -82,6 +89,7 @@ export default function UsersPage() {
           ))}
         </ul>
       )}
+      {data && <Pagination {...data} />}
     </div>
   );
 }

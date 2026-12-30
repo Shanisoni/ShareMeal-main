@@ -38,10 +38,11 @@ export const updateProfile = async user =>
 export const changePassword = ({ currentPassword, newPassword }) =>
   axios.put('/api/users/changePassword', { currentPassword, newPassword });
 
-export const getAll = async searchTerm =>
+export const getAll = async (searchTerm, page) =>
   (
     await axios.get(
-      `/api/users/getAll/${searchTerm ? encodeURIComponent(searchTerm) : ''}`
+      `/api/users/getAll/${searchTerm ? encodeURIComponent(searchTerm) : ''}`,
+      { params: { page } }
     )
   ).data;
 
