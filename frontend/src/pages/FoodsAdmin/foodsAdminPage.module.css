@@ -40,7 +40,12 @@
   overflow-wrap: anywhere;
 }
 
-.name:hover {
+.name small {
+  display: block;
+  color: var(--muted);
+}
+
+.name a:hover {
   text-decoration: underline;
 }
 

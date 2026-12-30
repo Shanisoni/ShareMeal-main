@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import Loading from '../../components/Loading/Loading';
 import NotFound from '../../components/NotFound/NotFound';
+import Pagination, { usePage } from '../../components/Pagination/Pagination';
 import Search from '../../components/Search/Search';
 import Title from '../../components/Title/Title';
 import { useAuth } from '../../hooks/useAuth';
@@ -10,17 +11,23 @@ import { useLoad } from '../../hooks/useLoad';
 import { deleteById, getMine } from '../../services/foodService';
 import page from '../../styles/page.module.css';
 import { errorMessage } from '../../utils/errorMessage';
+import { portionsText } from '../../utils/portionsText';
 import classes from './foodsAdminPage.module.css';
 
 export default function FoodsAdminPage() {
   const { user } = useAuth();
   const { searchTerm } = useParams();
+  const pageNumber = usePage();
   const {
-    data: foods,
+    data,
     error,
     retry,
-    setData,
-  } = useLoad(useCallback(() => getMine(searchTerm), [searchTerm]));
+  } = useLoad(
+    useCallback(
+      () => getMine(searchTerm, pageNumber),
+      [searchTerm, pageNumber]
+    )
+  );
 
   const deleteFood = async food => {
     if (!window.confirm(`Delete "${food.name}"?`)) return;
@@ -28,7 +35,8 @@ export default function FoodsAdminPage() {
     try {
       await deleteById(food.id);
       toast.success(`"${food.name}" has been removed`);
-      setData(old => old.filter(({ id }) => id !== food.id));
+      // Loads the list again, so food from the next page moves up.
+      retry();
     } catch (error) {
       toast.error(errorMessage(error));
     }
@@ -46,9 +54,9 @@ export default function FoodsAdminPage() {
         Donate Food +
       </Link>
 
-      {!foods ? (
+      {!data ? (
         <Loading error={error} onRetry={retry} />
-      ) : foods.length === 0 ? (
+      ) : data.items.length === 0 ? (
         <NotFound
           message={
             searchTerm ? 'No food found' : 'You have not listed any food yet'
@@ -58,12 +66,13 @@ export default function FoodsAdminPage() {
         />
       ) : (
         <ul className={classes.list}>
-          {foods.map(food => (
+          {data.items.map(food => (
             <li key={food.id}>
               <img src={food.imageUrl} alt="" />
-              <Link to={`/food/${food.id}`} className={classes.name}>
-                {food.name}
-              </Link>
+              <div className={classes.name}>
+                <Link to={`/food/${food.id}`}>{food.name}</Link>
+                <small>{portionsText(food.portions)}</small>
+              </div>
               <Link
                 to={`/admin/editFood/${food.id}`}
                 className={classes.action}
@@ -82,6 +91,7 @@ export default function FoodsAdminPage() {
           ))}
         </ul>
       )}
+      {data && <Pagination {...data} />}
     </div>
   );
 }
