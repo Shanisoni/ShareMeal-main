@@ -5,6 +5,7 @@ import { FoodModel } from '../models/food.model.js';
 import { sample_foods } from '../data.js';
 
 const PASSWORD_HASH_SALT_ROUNDS = 10;
+const DEFAULT_PORTIONS = 20;
 const FIRST_RETRY_MS = 5_000;
 const LONGEST_RETRY_MS = 60_000;
 
@@ -44,6 +45,7 @@ export const connectToDatabase = async () => {
   try {
     await prepareAdmin();
     await closeSampleAccounts();
+    await addMissingPortions();
     await seedFoods();
   } catch (error) {
     console.error('Database is connected, but the first setup failed:', error);
@@ -105,6 +107,15 @@ async function closeSampleAccounts() {
     await account.save();
     console.warn(`Blocked ${account.email}: it still used the public password`);
   }
+}
+
+// Food from before portions existed gets the usual starting amount, because
+// orders only work on food that has a number saved.
+async function addMissingPortions() {
+  await FoodModel.updateMany(
+    { portions: { $exists: false } },
+    { $set: { portions: DEFAULT_PORTIONS } }
+  );
 }
 
 async function seedFoods() {
