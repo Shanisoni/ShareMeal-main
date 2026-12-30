@@ -1,40 +1,34 @@
 .input {
   width: 100%;
-  color:rgb(97, 104, 97);
-  height: 80%;
-  border:2px solid rgba(255, 255, 255, 0.235);  
-  padding: 0 10px;
-  margin-top: 0px;
+  padding: 0.7rem 0.9rem;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1.5px solid rgba(255, 255, 255, 0.38);
   border-radius: 10px;
-  transition: border-width 0.15s ease-out;
-  background-color: transparent;
-  font-size: 0.9rem;
-  outline: none;
-}
-.input:hover{
-  
-  transition: 0.2s background-color ease-in-out;
+  color: var(--text);
+  /* Below 16px an iPhone zooms the page in when the field is tapped. */
+  font-size: max(16px, 0.95rem);
 }
 
 .input::placeholder {
-  color: #ddd9d9ec !important;
-  font-size: 0.95rem;
+  color: #a5a9c6;
 }
 
 .input:focus {
-  border-width: 2.9px;
+  border-color: var(--highlight);
+  outline: none;
 }
 
-.error {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  position: absolute;
-  font-size: 10px;
-  right: 1rem;
-  height: 100%;
-  width: 12rem;
-  color: red;
-  text-align: center;
-  font-size: 0.8rem;
+.input[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+
+textarea.input {
+  min-height: 7rem;
+  resize: vertical;
+}
+
+.checkbox {
+  width: 1.4rem;
+  height: 1.4rem;
+  accent-color: var(--highlight);
 }

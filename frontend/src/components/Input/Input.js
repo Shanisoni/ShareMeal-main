@@ -1,39 +1,34 @@
-import React from 'react';
+import { forwardRef, useId } from 'react';
 import InputContainer from '../InputContainer/InputContainer';
 import classes from './input.module.css';
-function Input(
-  { label, type, defaultValue, onChange, onBlur, name, error },
+
+const DEFAULT_MESSAGES = {
+  required: 'This field is required',
+  minLength: 'This is too short',
+};
+
+const Input = forwardRef(function Input(
+  { label, type = 'text', error, multiline, ...field },
   ref
 ) {
-  const getErrorMessage = () => {
-    if (!error) return;
-    if (error.message) return error.message;
-    //defaults
-    switch (error.type) {
-      case 'required':
-        return 'This Field Is Required';
-      case 'minLength':
-        return 'Field Is Too Short';
-      default:
-        return '*';
-    }
-  };
+  const id = useId();
+  const message =
+    error && (error.message || DEFAULT_MESSAGES[error.type] || 'Not valid');
+  const Field = multiline ? 'textarea' : 'input';
 
   return (
-    <InputContainer label={label}>
-      <input
-        defaultValue={defaultValue}
-        className={classes.input}
-        type={type}
-        placeholder={label}
+    <InputContainer label={label} htmlFor={id} error={message}>
+      <Field
+        {...field}
+        id={id}
         ref={ref}
-        name={name}
-        onChange={onChange}
-        onBlur={onBlur}
+        type={multiline ? undefined : type}
+        className={type === 'checkbox' ? classes.checkbox : classes.input}
+        aria-invalid={Boolean(error)}
+        aria-describedby={error ? `${id}-error` : undefined}
       />
-      {error && <div className={classes.error}>{getErrorMessage()}</div>}
     </InputContainer>
   );
-}
+});
 
-export default React.forwardRef(Input);
+export default Input;
