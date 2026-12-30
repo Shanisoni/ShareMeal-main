@@ -5,11 +5,17 @@
 }
 
 .label {
-  color: var(--text);
-  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--color-text);
+  font-weight: var(--font-weight-semibold);
 }
 
 .error {
-  color: var(--danger);
-  font-size: 0.85rem;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--color-danger);
+  font-size: var(--font-size-sm);
 }
