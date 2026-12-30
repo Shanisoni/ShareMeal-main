@@ -1,65 +1,36 @@
-import React from 'react';
-import './TeamSection.css';
+import classes from './home.module.css';
 
-const TeamSection = () => {
+const TEAM = [
+  { name: 'Abhishek Tripathi', role: 'Web Designer', image: 'abhi.jpg' },
+  { name: 'Shani Soni', role: 'Web Developer', image: 'shani.jpg' },
+  { name: 'Abhishek Mohile', role: 'Content Manager', image: 'mohile.jpg' },
+];
+
+export default function TeamSection() {
   return (
-    <section className="team-section">
-      <div className="container2">
-        <div className="text-center2 mb-20">
-          <h1 className="title2">Meet Our Team</h1>
-          <p className="description2">Our team drives ShareMeal to fight food waste and nourish communities! 🚀</p>
-        </div>
-        <div className="team-grid">
-          <div className="team-member">
-            <div className="member-info">
-              <img alt="team" className="member-img" src="/images/abhi.jpg" />
-              <div className="member-details">
-                <h2 className="member-name">Abhishek Tripathi</h2>
-                <p className="member-role">Web Designer</p>
-              </div>
+    <section className={classes.section}>
+      <h2 className={classes.heading}>Meet Our Team</h2>
+      <p className={classes.intro}>
+        Our team drives ShareMeal to fight food waste and nourish communities!
+        🚀
+      </p>
+      <ul className={classes.team}>
+        {TEAM.map(member => (
+          <li key={member.name} className={classes.member}>
+            <img
+              src={`/images/${member.image}`}
+              alt=""
+              width="64"
+              height="64"
+              loading="lazy"
+            />
+            <div>
+              <h3>{member.name}</h3>
+              <p>{member.role}</p>
             </div>
-          </div>
-          <div className="team-member">
-            <div className="member-info">
-              <img alt="team" className="member-img" src="/images/shani.jpg" />
-              <div className="member-details">
-                <h2 className="member-name">Shani Soni</h2>
-                <p className="member-role">Web Developer</p>
-              </div>
-            </div>
-          </div>
-          <div className="team-member">
-            <div className="member-info">
-              <img alt="team" className="member-img" src="/images/mohile.jpg" />
-              <div className="member-details">
-                <h2 className="member-name">Abhishek Mohile</h2>
-                <p className="member-role">Content Manager</p>
-              </div>
-            </div>
-          </div>
-          {/* <div className="team-member">
-            <div className="member-info">
-              <img alt="team" className="member-img" src="/images/manish.jpg" />
-              <div className="member-details">
-                <h2 className="member-name">Manish Chauhan</h2>
-                <p className="member-role">Content Manager</p>
-              </div>
-            </div>
-          </div> */}
-          {/* <div className="team-member">
-            <div className="member-info">
-              <img alt="team" className="member-img" src="/images/prashant.jpg" />
-              <div className="member-details">
-                <h2 className="member-name">Prashant Pathak</h2>
-                <p className="member-role">Content Manager</p>
-              </div>
-            </div>
-          </div> */}
-          
-        </div>
-      </div>
+          </li>
+        ))}
+      </ul>
     </section>
   );
-};
-
-export default TeamSection;
+}
