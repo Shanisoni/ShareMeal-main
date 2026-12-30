@@ -19,8 +19,8 @@ import FoodEditPage from './pages/FoodEdit/FoodEditPage';
 import UsersPage from './pages/UsersPage/UsersPage';
 import UserEditPage from './pages/UserEdit/UserEditPage';
 import FeatureSection from './components/HomeComponents/FeatureSection';
-import ContactPage from './pages/Contact/contact';  // Import Contact Page
-
+import ContactPage from './pages/Contact/contact';
+import NotFound from './components/NotFound/NotFound';
 
 export default function AppRoutes() {
   return (
@@ -34,7 +34,7 @@ export default function AppRoutes() {
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
       <Route path="/about" element={<FeatureSection />} />
-      <Route path="/contact" element={<ContactPage />} />  {/* Contact Page Added */}
+      <Route path="/contact" element={<ContactPage />} />
 
       <Route
         path="/checkout"
@@ -87,25 +87,25 @@ export default function AppRoutes() {
       <Route
         path="/admin/foods/:searchTerm?"
         element={
-          <AdminRoute>
+          <AuthRoute>
             <FoodsAdminPage />
-          </AdminRoute>
+          </AuthRoute>
         }
       />
       <Route
         path="/admin/addFood"
         element={
-          <AdminRoute>
+          <AuthRoute>
             <FoodEditPage />
-          </AdminRoute>
+          </AuthRoute>
         }
       />
       <Route
         path="/admin/editFood/:foodId"
         element={
-          <AdminRoute>
+          <AuthRoute>
             <FoodEditPage />
-          </AdminRoute>
+          </AuthRoute>
         }
       />
       <Route
@@ -124,6 +124,7 @@ export default function AppRoutes() {
           </AdminRoute>
         }
       />
+      <Route path="*" element={<NotFound message="Page not found" />} />
     </Routes>
   );
 }
