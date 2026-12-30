@@ -1,18 +1,18 @@
-import { FaInstagram, FaLinkedinIn, FaTwitter } from 'react-icons/fa';
 import { Link } from 'react-router-dom';
+import Icon from '../Icon/Icon';
 import classes from './home.module.css';
 
 const LINKS = [
-  { name: 'X', url: 'https://x.com/shani_soni__', Icon: FaTwitter },
+  { name: 'X', url: 'https://x.com/shani_soni__', icon: 'x' },
   {
     name: 'Instagram',
     url: 'https://www.instagram.com/shani_soni__/',
-    Icon: FaInstagram,
+    icon: 'instagram',
   },
   {
     name: 'LinkedIn',
     url: 'https://www.linkedin.com/in/shanisoni/',
-    Icon: FaLinkedinIn,
+    icon: 'linkedin',
   },
 ];
 
@@ -24,11 +24,11 @@ export default function Footer() {
         ShareMeal
       </Link>
       <p>
-        © {new Date().getFullYear()} ShareMeal —{' '}
+        © {new Date().getFullYear()} ShareMeal — <Icon name="email" />{' '}
         <a href="mailto:shanisoni7084@gmail.com">shanisoni7084@gmail.com</a>
       </p>
       <div className={classes.social}>
-        {LINKS.map(({ name, url, Icon }) => (
+        {LINKS.map(({ name, url, icon }) => (
           <a
             key={name}
             href={url}
@@ -36,7 +36,7 @@ export default function Footer() {
             rel="noopener noreferrer"
             aria-label={name}
           >
-            <Icon aria-hidden="true" />
+            <Icon name={icon} size="md" />
           </a>
         ))}
       </div>
