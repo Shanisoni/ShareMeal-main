@@ -1,22 +1,9 @@
 .container {
   display: grid;
-  gap: 1.5rem;
+  gap: 1.25rem;
   justify-items: center;
   padding: 4rem 1.25rem;
-  color: var(--text);
-  font-size: 1.4rem;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xl);
   text-align: center;
-}
-
-.container a {
-  padding: 0.7rem 1.4rem;
-  background: var(--action);
-  border-radius: 10rem;
-  color: white;
-  font-size: 1rem;
-  font-weight: 600;
-}
-
-.container a:hover {
-  background: var(--action-strong);
 }
