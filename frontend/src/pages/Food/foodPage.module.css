@@ -2,7 +2,7 @@
   display: block;
   width: 100%;
   aspect-ratio: 4 / 3;
-  border-radius: var(--radius);
+  border-radius: var(--radius-lg);
   object-fit: cover;
 }
 
@@ -20,33 +20,21 @@
 
 .header h1 {
   min-width: 0;
-  font-size: 1.8rem;
+  font-size: var(--font-size-2xl);
   overflow-wrap: anywhere;
 }
 
 .favorite {
   flex-shrink: 0;
-  color: #ff6b6b;
-  font-size: 1.7rem;
+  color: var(--color-danger);
 }
 
 .place {
-  color: var(--muted);
-}
-
-.facts {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 0.4rem 1.25rem;
-  align-items: baseline;
-}
-
-.facts dt {
-  color: var(--muted);
+  color: var(--color-text-muted);
 }
 
 .price {
-  color: var(--good);
-  font-size: 1.5rem;
-  font-weight: 700;
+  color: var(--color-success);
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
 }

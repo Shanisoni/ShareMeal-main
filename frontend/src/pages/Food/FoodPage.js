@@ -1,8 +1,8 @@
 import { useCallback } from 'react';
-import { FaHeart } from 'react-icons/fa';
-import { FaLocationDot } from 'react-icons/fa6';
 import { useNavigate, useParams } from 'react-router-dom';
 import Button from '../../components/Button/Button';
+import Fact, { Facts } from '../../components/Fact/Fact';
+import Icon from '../../components/Icon/Icon';
 import Loading from '../../components/Loading/Loading';
 import NotFound from '../../components/NotFound/NotFound';
 import Price from '../../components/Price/Price';
@@ -33,6 +33,7 @@ export default function FoodPage() {
         message="Food not found"
         linkRoute="/homepage"
         linkText="Show All Food"
+        linkIcon="food"
       />
     );
   }
@@ -51,31 +52,36 @@ export default function FoodPage() {
         <div className={classes.header}>
           <h1>{food.name}</h1>
           {food.favorite && (
-            <FaHeart className={classes.favorite} aria-label="Favorite" />
+            <span className={classes.favorite}>
+              <Icon name="favorite" size="lg" filled label="Favorite" />
+            </span>
           )}
         </div>
-        <StarRating stars={food.stars} size={25} />
+        <StarRating stars={food.stars} />
         <p className={classes.place}>
-          <FaLocationDot aria-hidden="true" /> {food.origins.join(', ')}
+          <Icon name="address" /> {food.origins.join(', ')}
         </p>
         <Tags tags={food.tags.map(tag => ({ name: tag }))} forFoodPage />
-        <dl className={classes.facts}>
-          <dt>Best within</dt>
-          <dd>{expiryText(food.cookTime)}</dd>
+        <Facts>
+          <Fact icon="time" name="Best within">
+            {expiryText(food.cookTime)}
+          </Fact>
           {food.quantity > 0 && (
-            <>
-              <dt>Quantity</dt>
-              <dd>{food.quantity} kg</dd>
-            </>
+            <Fact icon="weight" name="Quantity">
+              {food.quantity} kg
+            </Fact>
           )}
-          <dt>Available</dt>
-          <dd>{portionsText(food.portions)}</dd>
-          <dt>Price</dt>
-          <dd className={classes.price}>
-            <Price price={food.price} />
-          </dd>
-        </dl>
+          <Fact icon="portions" name="Available">
+            {portionsText(food.portions)}
+          </Fact>
+          <Fact icon="price" name="Price">
+            <span className={classes.price}>
+              <Price price={food.price} />
+            </span>
+          </Fact>
+        </Facts>
         <Button
+          icon={food.portions > 0 ? 'cart' : 'canceled'}
           text={food.portions > 0 ? 'Add To Cart' : 'All Gone'}
           onClick={handleAddToCart}
           disabled={food.portions === 0}
