@@ -1,0 +1,29 @@
+.layout {
+  align-items: center;
+}
+
+.intro {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: center;
+  text-align: center;
+}
+
+.intro img {
+  width: min(100%, 25rem);
+}
+
+.intro h1 {
+  font-size: clamp(2rem, 5vw, 3rem);
+}
+
+.intro a {
+  color: var(--highlight);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 860px) {
+  .intro img {
+    width: 14rem;
+  }
+}
