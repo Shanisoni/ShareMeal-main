@@ -1,52 +1,55 @@
 import axios from 'axios';
 
-export const getUser = () =>
-  localStorage.getItem('user')
-    ? JSON.parse(localStorage.getItem('user'))
-    : null;
+const USER_KEY = 'user';
 
-export const login = async (email, password) => {
-  const { data } = await axios.post('api/users/login', { email, password });
-  localStorage.setItem('user', JSON.stringify(data));
-  return data;
+const save = user => {
+  localStorage.setItem(USER_KEY, JSON.stringify(user));
+  return user;
 };
 
-export const register = async registerData => {
-  const { data } = await axios.post('api/users/register', registerData);
-  localStorage.setItem('user', JSON.stringify(data));
-  return data;
+export const getUser = () => {
+  try {
+    return JSON.parse(localStorage.getItem(USER_KEY));
+  } catch {
+    return null;
+  }
 };
 
-export const logout = () => {
-  localStorage.removeItem('user');
-};
+export const logout = () => localStorage.removeItem(USER_KEY);
 
-export const updateProfile = async user => {
-  const { data } = await axios.put('/api/users/updateProfile', user);
-  localStorage.setItem('user', JSON.stringify(data));
-  return data;
-};
+export const login = async (email, password) =>
+  save((await axios.post('/api/users/login', { email, password })).data);
 
-export const changePassword = async passwords => {
-  await axios.put('/api/users/changePassword', passwords);
-};
+export const register = async ({ name, email, password, address }) =>
+  save(
+    (
+      await axios.post('/api/users/register', {
+        name,
+        email,
+        password,
+        address,
+      })
+    ).data
+  );
 
-export const getAll = async searchTerm => {
-  const { data } = await axios.get('/api/users/getAll/' + (searchTerm ?? ''));
-  return data;
-};
+export const updateProfile = async user =>
+  save((await axios.put('/api/users/updateProfile', user)).data);
 
-export const toggleBlock = async userId => {
-  const { data } = await axios.put('/api/users/toggleBlock/' + userId);
-  return data;
-};
+export const changePassword = ({ currentPassword, newPassword }) =>
+  axios.put('/api/users/changePassword', { currentPassword, newPassword });
 
-export const getById = async userId => {
-  const { data } = await axios.get('/api/users/getById/' + userId);
-  return data;
-};
+export const getAll = async searchTerm =>
+  (
+    await axios.get(
+      `/api/users/getAll/${searchTerm ? encodeURIComponent(searchTerm) : ''}`
+    )
+  ).data;
 
-export const updateUser = async userData => {
-  const { data } = await axios.put('/api/users/update', userData);
-  return data;
-};
+export const toggleBlock = async userId =>
+  (await axios.put(`/api/users/toggleBlock/${userId}`)).data.isBlocked;
+
+export const getById = async userId =>
+  (await axios.get(`/api/users/getById/${encodeURIComponent(userId)}`)).data;
+
+export const updateUser = async userData =>
+  (await axios.put('/api/users/update', userData)).data;

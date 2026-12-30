@@ -1,38 +1,17 @@
-import { toast } from 'react-toastify';
 import axios from 'axios';
 
-export const uploadImage = async event => {
-  let toastId = null;
+const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const MAX_SIZE = 5 * 1024 * 1024;
 
-  const image = await getImage(event);
-  if (!image) return null;
-
-  const formData = new FormData();
-  formData.append('image', image, image.name);
-  const response = await axios.post('api/upload', formData, {
-    onUploadProgress: ({ progress }) => {
-      if (toastId) toast.update(toastId, { progress });
-      else toastId = toast.success('Uploading...', { progress });
-    },
-  });
-  toast.dismiss(toastId);
-  return response.data.imageUrl;
+/** Returns what is wrong with the file, or null when it can be uploaded. */
+export const checkImage = file => {
+  if (!IMAGE_TYPES.includes(file.type)) return 'Use a JPG, PNG or WebP photo';
+  if (file.size > MAX_SIZE) return 'The photo must be smaller than 5 MB';
+  return null;
 };
 
-const getImage = async event => {
-  const files = event.target.files;
-
-  if (!files || files.length <= 0) {
-    toast.warning('Upload file is nott selected!', 'File Upload');
-    return null;
-  }
-
-  const file = files[0];
-
-  if (file.type !== 'image/jpeg') {
-    toast.error('Only JPG type is allowed', 'File Type Error');
-    return null;
-  }
-
-  return file;
+export const uploadImage = async file => {
+  const formData = new FormData();
+  formData.append('image', file, file.name);
+  return (await axios.post('/api/upload', formData)).data.imageUrl;
 };
