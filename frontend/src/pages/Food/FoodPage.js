@@ -13,6 +13,7 @@ import { useLoad } from '../../hooks/useLoad';
 import { getById } from '../../services/foodService';
 import page from '../../styles/page.module.css';
 import { expiryText } from '../../utils/expiryText';
+import { portionsText } from '../../utils/portionsText';
 import classes from './foodPage.module.css';
 
 export default function FoodPage() {
@@ -67,12 +68,18 @@ export default function FoodPage() {
               <dd>{food.quantity} kg</dd>
             </>
           )}
+          <dt>Available</dt>
+          <dd>{portionsText(food.portions)}</dd>
           <dt>Price</dt>
           <dd className={classes.price}>
             <Price price={food.price} />
           </dd>
         </dl>
-        <Button text="Add To Cart" onClick={handleAddToCart} />
+        <Button
+          text={food.portions > 0 ? 'Add To Cart' : 'All Gone'}
+          onClick={handleAddToCart}
+          disabled={food.portions === 0}
+        />
       </div>
     </div>
   );
