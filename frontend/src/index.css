@@ -1,11 +1,26 @@
-@import url('https://fonts.googleapis.com/css2?family=Quicksand&display=swap');
+:root {
+  --bg: #000319;
+  --surface: #0d1330;
+  --surface-strong: #161f45;
+  --border: rgba(255, 255, 255, 0.16);
+  --text: #f2f3fa;
+  --muted: #bec1dd;
+  --header: #142a6b;
+  --primary: #4f46e5;
+  --action: #c2410c;
+  --action-strong: #9a3412;
+  --highlight: #fdb62a;
+  --good: #51cf66;
+  --danger: #ff8787;
+  --heading-font: 'Montserrat Alternates', 'Helvetica Neue', Arial, sans-serif;
+  --radius: 14px;
+  color-scheme: dark;
+}
 
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
-  /* color: whitesmoke; */
-  font-family: 'Helvetica Neue', Arial, sans-serif; /* body-font */
 }
 
 html {
@@ -13,13 +28,50 @@ html {
 }
 
 body {
-  background-color: #000319;
-  margin: 0;
-  padding: 0;
-  /* background-image: url(./images/bg.jpg); */
-  font-family: 'Helvetica Neue', Arial, sans-serif; /* body-font */
+  min-width: 320px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Helvetica Neue', Arial, sans-serif;
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--heading-font);
+  line-height: 1.2;
 }
 
 a {
+  color: inherit;
   text-decoration: none;
+}
+
+img {
+  max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--highlight);
+  outline-offset: 2px;
+}
+
+@media (max-width: 480px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
