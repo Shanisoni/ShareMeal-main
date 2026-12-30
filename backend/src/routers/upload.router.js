@@ -1,8 +1,8 @@
 import { Router } from 'express';
 import multer from 'multer';
 import handler from 'express-async-handler';
-import { rateLimit } from 'express-rate-limit';
 import auth from '../middleware/auth.mid.js';
+import { limitUploads } from '../middleware/limits.mid.js';
 import {
   BAD_GATEWAY,
   BAD_REQUEST,
@@ -26,15 +26,6 @@ const upload = multer({
       : done(new HttpError(BAD_REQUEST, 'Use a JPG, PNG or WebP photo')),
 });
 
-const limitUploads = rateLimit({
-  windowMs: 60 * 60 * 1000,
-  limit: 30,
-  keyGenerator: req => req.user.id,
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: { message: 'Too many photos, please try again in an hour' },
-});
-
 router.post(
   '/',
   auth,
@@ -56,7 +47,11 @@ const uploadToCloudinary = buffer =>
   new Promise((resolve, reject) => {
     configCloudinary()
       .uploader.upload_stream(
-        { folder: 'sharemeal', resource_type: 'image' },
+        {
+          folder: 'sharemeal',
+          resource_type: 'image',
+          allowed_formats: ['jpg', 'png', 'webp'],
+        },
         (error, result) => {
           if (result) return resolve(result.secure_url);
           console.error('Cloudinary upload failed:', error?.message);
