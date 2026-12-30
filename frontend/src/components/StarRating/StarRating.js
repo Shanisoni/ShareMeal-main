@@ -1,26 +1,29 @@
+import Icon from '../Icon/Icon';
 import classes from './starRating.module.css';
 
-const pictureFor = (stars, number) => {
-  if (stars >= number) return 'full';
-  return stars >= number - 0.5 ? 'half' : 'empty';
-};
+const STARS = [1, 2, 3, 4, 5];
 
-export default function StarRating({ stars, size = 18 }) {
+export default function StarRating({ stars }) {
   return (
     <div
       className={classes.rating}
       role="img"
       aria-label={`${stars} out of 5 stars`}
     >
-      {[1, 2, 3, 4, 5].map(number => (
-        <img
-          key={number}
-          src={`/star-${pictureFor(stars, number)}.svg`}
-          width={size}
-          height={size}
-          alt=""
-        />
-      ))}
+      <div className={classes.row}>
+        {STARS.map(star => (
+          <Icon key={star} name="star" size="md" />
+        ))}
+      </div>
+      {/* The same stars, filled, and cut off at the rating. */}
+      <div
+        className={`${classes.row} ${classes.full}`}
+        style={{ width: `${(stars / STARS.length) * 100}%` }}
+      >
+        {STARS.map(star => (
+          <Icon key={star} name="star" size="md" filled />
+        ))}
+      </div>
     </div>
   );
 }

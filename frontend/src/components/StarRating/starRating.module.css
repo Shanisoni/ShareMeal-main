@@ -1,4 +1,15 @@
 .rating {
+  position: relative;
+  width: max-content;
+  color: var(--color-highlight);
+}
+
+.row {
   display: flex;
-  gap: 4px;
+}
+
+.full {
+  position: absolute;
+  inset: 0 auto 0 0;
+  overflow: hidden;
 }
