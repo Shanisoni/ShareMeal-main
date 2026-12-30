@@ -1,71 +1,75 @@
+import { useState } from 'react';
 import {
   PayPalButtons,
   PayPalScriptProvider,
   usePayPalScriptReducer,
 } from '@paypal/react-paypal-js';
-import React, { useEffect } from 'react';
-import { useLoading } from '../../hooks/useLoading';
-import { pay } from '../../services/orderService';
-import { useCart } from '../../hooks/useCart';
-import { toast } from 'react-toastify';
 import { useNavigate } from 'react-router-dom';
+import { toast } from 'react-toastify';
+import { useCart } from '../../hooks/useCart';
+import {
+  capturePaypalOrder,
+  createPaypalOrder,
+} from '../../services/orderService';
+import { errorMessage } from '../../utils/errorMessage';
+import Loading from '../Loading/Loading';
 
-export default function PaypalButtons({ order }) {
+export default function PaypalButtons({ clientId, currency }) {
   return (
-    <PayPalScriptProvider
-      options={{
-        clientId:
-          'AUWcnaHjOUoXVI3IjLpMkM0Kk0Sigq1CUAWP-finHI950yQD2Qni8XPkRbs76Q-_JIT8hJFhKD8YVy3u',
-      }}
-    >
-      <Buttons order={order} />
+    <PayPalScriptProvider options={{ clientId, currency }}>
+      <Buttons />
     </PayPalScriptProvider>
   );
 }
 
-function Buttons({ order }) {
+/** The server creates and checks every payment; the browser only starts it. */
+function Buttons() {
   const { clearCart } = useCart();
   const navigate = useNavigate();
-  const [{ isPending }] = usePayPalScriptReducer();
-  const { showLoading, hideLoading } = useLoading();
-  useEffect(() => {
-    isPending ? showLoading() : hideLoading();
-  });
+  const [{ isPending, isRejected }] = usePayPalScriptReducer();
+  const [isSaving, setIsSaving] = useState(false);
 
-  const createOrder = (data, actions) => {
-    return actions.order.create({
-      purchase_units: [
-        {
-          amount: {
-            currency_code: 'USD',
-            value: order.totalPrice,
-          },
-        },
-      ],
-    });
+  const finish = orderId => {
+    clearCart();
+    toast.success('Payment successful');
+    navigate(`/track/${orderId}`);
   };
 
-  const onApprove = async (data, actions) => {
+  const createOrder = async () => {
     try {
-      const payment = await actions.order.capture();
-      const orderId = await pay(payment.id);
-      clearCart();
-      toast.success('Payment Saved Successfully', 'Success');
-      navigate('/track/' + orderId);
+      const { paypalOrderId, paidOrderId } = await createPaypalOrder();
+      if (paidOrderId) finish(paidOrderId);
+      return paypalOrderId;
     } catch (error) {
-      toast.error('Payment Save Failed', 'Error');
+      toast.error(errorMessage(error));
+      throw error;
     }
   };
 
-  const onError = err => {
-    toast.error('Payment Failed', 'Error');
+  const onApprove = async ({ orderID }) => {
+    setIsSaving(true);
+    try {
+      finish((await capturePaypalOrder(orderID)).id);
+    } catch (error) {
+      toast.error(errorMessage(error));
+      setIsSaving(false);
+    }
   };
 
+  if (isRejected) {
+    return (
+      <p role="alert">
+        PayPal could not load. Turn off your ad blocker and refresh the page.
+      </p>
+    );
+  }
+
   return (
-    <PayPalButtons
-      createOrder={createOrder}
-      onApprove={onApprove}
-      onError={onError}
-    />
+    <>
+      {(isPending || isSaving) && <Loading />}
+      {!isSaving && (
+        <PayPalButtons createOrder={createOrder} onApprove={onApprove} />
+      )}
+    </>
   );
 }
