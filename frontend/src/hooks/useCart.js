@@ -1,89 +1,64 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
 
 const CartContext = createContext(null);
 const CART_KEY = 'cart';
-const EMPTY_CART = {
-  items: [],
-  totalPrice: 0,
-  totalCount: 0,
+export const MAX_QUANTITY = 10;
+
+const readSavedItems = () => {
+  try {
+    const items = JSON.parse(localStorage.getItem(CART_KEY))?.items;
+    return Array.isArray(items) ? items.filter(item => item?.food?.id) : [];
+  } catch {
+    return [];
+  }
 };
 
+const withQuantity = (food, quantity) => ({
+  food,
+  quantity,
+  price: food.price * quantity,
+});
+
+const sum = numbers => numbers.reduce((total, number) => total + number, 0);
+
 export default function CartProvider({ children }) {
-  const initCart = getCartFromLocalStorage();
-  const [cartItems, setCartItems] = useState(initCart.items);
-  const [totalPrice, setTotalPrice] = useState(initCart.totalPrice);
-  const [totalCount, setTotalCount] = useState(initCart.totalCount);
+  const [items, setItems] = useState(readSavedItems);
 
   useEffect(() => {
-    const totalPrice = sum(cartItems.map(item => item.price));
-    const totalCount = sum(cartItems.map(item => item.quantity));
-    setTotalPrice(totalPrice);
-    setTotalCount(totalCount);
+    localStorage.setItem(CART_KEY, JSON.stringify({ items }));
+  }, [items]);
 
-    localStorage.setItem(
-      CART_KEY,
-      JSON.stringify({
-        items: cartItems,
-        totalPrice,
-        totalCount,
-      })
+  const removeFromCart = foodId =>
+    setItems(old => old.filter(item => item.food.id !== foodId));
+
+  const changeQuantity = ({ food }, quantity) =>
+    setItems(old =>
+      old.map(item =>
+        item.food.id === food.id ? withQuantity(food, quantity) : item
+      )
     );
-  }, [cartItems]);
 
-  function getCartFromLocalStorage() {
-    const storedCart = localStorage.getItem(CART_KEY);
-    return storedCart ? JSON.parse(storedCart) : EMPTY_CART;
-  }
+  const addToCart = food =>
+    setItems(old => {
+      const existing = old.find(item => item.food.id === food.id);
+      if (!existing) return [...old, withQuantity(food, 1)];
+      const quantity = Math.min(existing.quantity + 1, MAX_QUANTITY);
+      return old.map(item =>
+        item === existing ? withQuantity(food, quantity) : item
+      );
+    });
 
-  const sum = items => {
-    return items.reduce((prevValue, curValue) => prevValue + curValue, 0);
-  };
+  const clearCart = () => setItems([]);
 
-  const removeFromCart = foodId => {
-    const filteredCartItems = cartItems.filter(item => item.food.id !== foodId);
-    setCartItems(filteredCartItems);
-  };
-
-  const changeQuantity = (cartItem, newQauntity) => {
-    const { food } = cartItem;
-
-    const changedCartItem = {
-      ...cartItem,
-      quantity: newQauntity,
-      price: food.price * newQauntity,
-    };
-
-    setCartItems(
-      cartItems.map(item => (item.food.id === food.id ? changedCartItem : item))
-    );
-  };
-
-  const addToCart = food => {
-    const cartItem = cartItems.find(item => item.food.id === food.id);
-    if (cartItem) {
-      changeQuantity(cartItem, cartItem.quantity + 1);
-    } else {
-      setCartItems([...cartItems, { food, quantity: 1, price: food.price }]);
-    }
-  };
-
-  const clearCart = () => {
-    localStorage.removeItem(CART_KEY);
-    const { items, totalPrice, totalCount } = EMPTY_CART;
-    setCartItems(items);
-    setTotalPrice(totalPrice);
-    setTotalCount(totalCount);
+  const cart = {
+    items,
+    totalPrice: sum(items.map(item => item.price)),
+    totalCount: sum(items.map(item => item.quantity)),
   };
 
   return (
     <CartContext.Provider
-      value={{
-        cart: { items: cartItems, totalPrice, totalCount },
-        removeFromCart,
-        changeQuantity,
-        addToCart,
-        clearCart,
-      }}
+      value={{ cart, removeFromCart, changeQuantity, addToCart, clearCart }}
     >
       {children}
     </CartContext.Provider>
