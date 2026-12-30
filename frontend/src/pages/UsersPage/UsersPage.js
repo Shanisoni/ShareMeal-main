@@ -1,71 +1,87 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import { useCallback } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { useAuth } from '../../hooks/useAuth';
-import { getAll, toggleBlock } from '../../services/userService';
-import classes from './usersPage.module.css';
-import Title from '../../components/Title/Title';
+import { toast } from 'react-toastify';
+import Loading from '../../components/Loading/Loading';
+import NotFound from '../../components/NotFound/NotFound';
 import Search from '../../components/Search/Search';
+import Title from '../../components/Title/Title';
+import { useAuth } from '../../hooks/useAuth';
+import { useLoad } from '../../hooks/useLoad';
+import { getAll, toggleBlock } from '../../services/userService';
+import page from '../../styles/page.module.css';
+import { errorMessage } from '../../utils/errorMessage';
+import classes from './usersPage.module.css';
 
 export default function UsersPage() {
-  const [users, setUsers] = useState();
   const { searchTerm } = useParams();
   const auth = useAuth();
+  const {
+    data: users,
+    error,
+    retry,
+    setData,
+  } = useLoad(useCallback(() => getAll(searchTerm), [searchTerm]));
 
-  // Move loadUsers above useEffect and use useCallback to prevent re-creation
-  const loadUsers = useCallback(async () => {
-    const users = await getAll(searchTerm);
-    setUsers(users);
-  }, [searchTerm]); // Ensures it updates when searchTerm changes
-
-  useEffect(() => {
-    loadUsers();
-  }, [loadUsers]); // Now uses useCallback to avoid unnecessary re-renders
-
-  const handleToggleBlock = async (userId) => {
-    const isBlocked = await toggleBlock(userId);
-
-    setUsers((oldUsers) =>
-      oldUsers.map((user) =>
-        user.id === userId ? { ...user, isBlocked } : user
-      )
-    );
+  const handleToggleBlock = async userId => {
+    try {
+      const isBlocked = await toggleBlock(userId);
+      setData(old =>
+        old.map(user => (user.id === userId ? { ...user, isBlocked } : user))
+      );
+    } catch (error) {
+      toast.error(errorMessage(error));
+    }
   };
 
   return (
-    <div className={classes.container}>
-      <div className={classes.list}>
-        <Title title="Manage Users" />
-        <Search
-          searchRoute="/admin/users/"
-          defaultRoute="/admin/users"
-          placeholder="Search Users"
-          margin="1rem 0"
+    <div className={`${page.page} ${page.medium}`}>
+      <Title title="Manage Users" />
+      <Search
+        searchRoute="/admin/users/"
+        defaultRoute="/admin/users"
+        placeholder="Search name or email"
+      />
+      {!users ? (
+        <Loading error={error} onRetry={retry} />
+      ) : users.length === 0 ? (
+        <NotFound
+          message="No users found"
+          linkRoute="/admin/users"
+          linkText="Show All"
         />
-        <div className={classes.list_item}>
-          <h3>Name</h3>
-          <h3>Email</h3>
-          <h3>Address</h3>
-          <h3>Admin</h3>
-          <h3>Actions</h3>
-        </div>
-        {users &&
-          users.map((user) => (
-            <div key={user.id} className={classes.list_item}>
-              <span>{user.name}</span>
-              <span>{user.email}</span>
-              <span>{user.address}</span>
-              <span>{user.isAdmin ? '✅' : '❌'}</span>
-              <span className={classes.actions}>
-                <Link to={'/admin/editUser/' + user.id}>Edit</Link>
-                {auth.user.id !== user.id && (
-                  <Link onClick={() => handleToggleBlock(user.id)}>
-                    {user.isBlocked ? 'Unblock' : 'Block'}
-                  </Link>
-                )}
-              </span>
-            </div>
+      ) : (
+        <ul className={classes.list}>
+          {users.map(user => (
+            <li key={user.id}>
+              <div className={classes.person}>
+                <strong>
+                  {user.name}
+                  {user.isAdmin && <span className={classes.badge}>Admin</span>}
+                  {user.isBlocked && (
+                    <span className={classes.badge}>Blocked</span>
+                  )}
+                </strong>
+                <span>{user.email}</span>
+                <span>{user.address}</span>
+              </div>
+              <Link
+                to={`/admin/editUser/${user.id}`}
+                className={classes.action}
+              >
+                Edit
+              </Link>
+              {auth.user.id !== user.id && (
+                <button
+                  className={classes.action}
+                  onClick={() => handleToggleBlock(user.id)}
+                >
+                  {user.isBlocked ? 'Unblock' : 'Block'}
+                </button>
+              )}
+            </li>
           ))}
-      </div>
+        </ul>
+      )}
     </div>
   );
 }
