@@ -1,7 +1,8 @@
 import { Router } from 'express';
 import handler from 'express-async-handler';
 import auth from '../middleware/auth.mid.js';
-import { BAD_REQUEST, NOT_FOUND } from '../constants/httpStatus.js';
+import { limitNewOrders } from '../middleware/limits.mid.js';
+import { BAD_REQUEST, CONFLICT, NOT_FOUND } from '../constants/httpStatus.js';
 import { FoodModel } from '../models/food.model.js';
 import { OrderModel } from '../models/order.model.js';
 import { OrderStatus } from '../constants/orderStatus.js';
@@ -11,7 +12,9 @@ import {
   createPaypalOrder,
   findEarlierPayment,
 } from '../helpers/payment.helper.js';
+import { releasePortions, reservePortions } from '../helpers/portions.helper.js';
 import { HttpError } from '../utils/httpError.js';
+import { paginate } from '../utils/paginate.js';
 import { isId, number, text } from '../utils/validate.js';
 
 const router = Router();
@@ -52,8 +55,17 @@ const readItems = async items => {
     if (!Number.isInteger(quantity)) {
       throw new HttpError(BAD_REQUEST, 'Quantity must be a whole number');
     }
+    if (food.portions < quantity) {
+      throw new HttpError(
+        CONFLICT,
+        food.portions === 0
+          ? `Sorry, "${food.name}" is all gone`
+          : `Only ${food.portions} of "${food.name}" left`
+      );
+    }
     return {
       food: food._id,
+      donor: food.owner,
       name: food.name,
       imageUrl: food.imageUrl,
       quantity,
@@ -74,12 +86,12 @@ const findNewOrder = async user => {
     status: OrderStatus.NEW,
   })
     .sort('-createdAt')
-    .populate('items.food');
+    .populate('items.food', '-owner');
   if (!order) throw new HttpError(NOT_FOUND, 'Order not found');
   return order;
 };
 
-/** Saves the new status once, even if two requests arrive together. */
+/** Saves the new status. False when another request already did it. */
 const finishOrder = async (order, user, changes) => {
   const finished = await OrderModel.findOneAndUpdate(
     { _id: order._id, status: OrderStatus.NEW },
@@ -87,10 +99,26 @@ const finishOrder = async (order, user, changes) => {
     { returnDocument: 'after' }
   );
   if (finished) sendEmailReceipt(finished, user);
+  return Boolean(finished);
+};
+
+/**
+ * Takes the portions first and then finishes the order. When anything goes
+ * wrong, a refused payment for example, the portions go back.
+ */
+const reserveAndFinish = async (order, user, getChanges) => {
+  await reservePortions(order.items);
+  let isFinished = false;
+  try {
+    isFinished = await finishOrder(order, user, await getChanges());
+  } finally {
+    if (!isFinished) await releasePortions(order.items);
+  }
 };
 
 router.post(
   '/create',
+  limitNewOrders,
   handler(async (req, res) => {
     const items = await readItems(req.body.items);
     const order = await OrderModel.create({
@@ -125,7 +153,9 @@ router.put(
     if (order.totalPrice > 0) {
       throw new HttpError(BAD_REQUEST, 'This order needs a payment');
     }
-    await finishOrder(order, req.user, { status: OrderStatus.CONFIRMED });
+    await reserveAndFinish(order, req.user, () => ({
+      status: OrderStatus.CONFIRMED,
+    }));
     res.send({ id: order.id });
   })
 );
@@ -140,6 +170,11 @@ router.post(
 
     const earlierPayment = await findEarlierPayment(order);
     if (earlierPayment) {
+      // The money is already taken, so this order counts even if the last
+      // portion went to someone else meanwhile.
+      await reservePortions(order.items).catch(error =>
+        console.error(`Order ${order.id} is paid, but: ${error.message}`)
+      );
       await finishOrder(order, req.user, {
         status: OrderStatus.PAYED,
         paymentId: earlierPayment,
@@ -158,11 +193,10 @@ router.post(
   '/paypal/capture',
   handler(async (req, res) => {
     const order = await findNewOrder(req.user);
-    const paymentId = await capturePaypalOrder(order, req.body.paypalOrderId);
-    await finishOrder(order, req.user, {
+    await reserveAndFinish(order, req.user, async () => ({
       status: OrderStatus.PAYED,
-      paymentId,
-    });
+      paymentId: await capturePaypalOrder(order, req.body.paypalOrderId),
+    }));
     res.send({ id: order.id });
   })
 );
@@ -175,10 +209,43 @@ router.get(
     if (!req.user.isAdmin) filter.user = req.user._id;
 
     const order = isId(orderId)
-      ? await OrderModel.findOne(filter).populate('items.food')
+      ? await OrderModel.findOne(filter).populate('items.food', '-owner')
       : null;
     if (!order) throw new HttpError(NOT_FOUND, 'Order not found');
+    // Both sides need each other's contact for the pickup, but only once the
+    // order is really placed.
+    if (order.status !== OrderStatus.NEW) {
+      await order.populate('items.donor', 'name email');
+    }
     res.send(order);
+  })
+);
+
+/** Orders for food this user listed, with only what the donor needs. */
+router.get(
+  '/received',
+  handler(async (req, res) => {
+    const filter = {
+      'items.donor': req.user._id,
+      status: { $ne: OrderStatus.NEW },
+    };
+    const result = await paginate(OrderModel, filter, req, query =>
+      query.populate('user', 'email')
+    );
+    res.send({
+      ...result,
+      items: result.items.map(order => ({
+        id: order.id,
+        createdAt: order.createdAt,
+        status: order.status,
+        name: order.name,
+        address: order.address,
+        email: order.user?.email,
+        foods: order.items
+          .filter(item => item.donor?.equals(req.user._id))
+          .map(({ name, quantity }) => ({ name, quantity })),
+      })),
+    });
   })
 );
 
@@ -194,7 +261,9 @@ router.get(
     if (req.params.status) filter.status = req.params.status;
 
     res.send(
-      await OrderModel.find(filter).sort('-createdAt').populate('items.food')
+      await paginate(OrderModel, filter, req, query =>
+        query.populate('items.food', '-owner')
+      )
     );
   })
 );
