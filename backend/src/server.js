@@ -12,6 +12,7 @@ import { connectToDatabase, isDatabaseReady } from './config/database.config.js'
 import { isPaypalReady, PAYMENT_CURRENCY } from './config/paypal.config.js';
 import { SERVICE_UNAVAILABLE } from './constants/httpStatus.js';
 import { apiNotFound, errorHandler } from './middleware/error.mid.js';
+import { limitRequests } from './middleware/limits.mid.js';
 import { HttpError } from './utils/httpError.js';
 
 const PORT = process.env.PORT || 5000;
@@ -28,7 +29,7 @@ if (!process.env.JWT_SECRET) {
 
 const app = express();
 
-// Render puts one proxy in front, this gives the real visitor address.
+// Render puts a proxy in front. The real visitor is read in limits.mid.js.
 app.set('trust proxy', 1);
 app.disable('x-powered-by');
 app.use(
@@ -60,6 +61,11 @@ app.get('/api/config', (req, res) => {
   });
 });
 
+app.use('/api', limitRequests, (req, res, next) => {
+  // Answers can hold private details, so browsers must not keep them.
+  res.set('Cache-Control', 'no-store');
+  next();
+});
 app.use('/api', (req, res, next) =>
   next(
     isReady()
