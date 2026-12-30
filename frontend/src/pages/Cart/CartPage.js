@@ -1,70 +1,78 @@
-import React from "react";
-import { Link } from "react-router-dom";
-import Price from "../../components/Price/Price";
-import Title from "../../components/Title/Title";
-import { useCart } from "../../hooks/useCart";
-import classes from "./cartPage.module.css";
-import NotFound from "../../components/NotFound/NotFound";
-import { FaTrashAlt } from "react-icons/fa"; // Modern delete icon
+import { FaTrashAlt } from 'react-icons/fa';
+import { Link } from 'react-router-dom';
+import NotFound from '../../components/NotFound/NotFound';
+import Price from '../../components/Price/Price';
+import Title from '../../components/Title/Title';
+import { MAX_QUANTITY, useCart } from '../../hooks/useCart';
+import page from '../../styles/page.module.css';
+import classes from './cartPage.module.css';
+
+const QUANTITIES = Array.from({ length: MAX_QUANTITY }, (_, index) => index + 1);
 
 export default function CartPage() {
   const { cart, removeFromCart, changeQuantity } = useCart();
 
+  if (cart.items.length === 0) {
+    return (
+      <NotFound
+        message="Your cart is empty"
+        linkRoute="/homepage"
+        linkText="Find Food"
+      />
+    );
+  }
+
   return (
-    <div className={classes.cartContainer}>
+    <div className={`${page.page} ${page.medium}`}>
       <Title title="Shopping Cart" />
-
-      {cart.items.length === 0 ? (
-        <NotFound message="Your cart is empty! Add some items." />
-      ) : (
-        <div className={classes.cartContent}>
-          <ul className={classes.cartList}>
-            {cart.items.map((item) => (
-              <li key={item.food.id} className={classes.cartItem}>
-                <img src={item.food.imageUrl} alt={item.food.name} />
-                <div className={classes.itemDetails}>
-                  <Link to={`/food/${item.food.id}`} className={classes.itemName}>
-                    {item.food.name}
-                  </Link>
-                  <div className={classes.itemActions}>
-                    <select
-                      value={item.quantity}
-                      onChange={(e) => changeQuantity(item, Number(e.target.value))}
-                    >
-                      {[...Array(10)].map((_, i) => (
-                        <option key={i} value={i + 1}>
-                          {i + 1}
-                        </option>
-                      ))}
-                    </select>
-                    <Price price={item.price} />
-                  </div>
-                </div>
-                <button
-                  className={classes.removeButton}
-                  onClick={() => removeFromCart(item.food.id)}
+      <ul className={classes.list}>
+        {cart.items.map(item => (
+          <li key={item.food.id} className={`${page.card} ${classes.item}`}>
+            <img src={item.food.imageUrl} alt="" />
+            <div className={classes.details}>
+              <Link to={`/food/${item.food.id}`} className={classes.name}>
+                {item.food.name}
+              </Link>
+              <div className={classes.amount}>
+                <select
+                  aria-label={`Quantity of ${item.food.name}`}
+                  value={item.quantity}
+                  onChange={event =>
+                    changeQuantity(item, Number(event.target.value))
+                  }
                 >
-                  <FaTrashAlt />
-                </button>
-              </li>
-            ))}
-          </ul>
-
-          <div className={classes.checkoutBox}>
-            <div className={classes.checkoutDetails}>
-              <p>
-                <span>Items:</span> {cart.totalCount}
-              </p>
-              <p>
-                <span>Total Price:</span> <Price price={cart.totalPrice} />
-              </p>
+                  {QUANTITIES.map(quantity => (
+                    <option key={quantity}>{quantity}</option>
+                  ))}
+                </select>
+                <Price price={item.price} />
+              </div>
             </div>
-            <Link to="/checkout" className={classes.checkoutButton}>
-              Proceed to Checkout
-            </Link>
-          </div>
-        </div>
-      )}
+            <button
+              className={classes.remove}
+              aria-label={`Remove ${item.food.name}`}
+              onClick={() => removeFromCart(item.food.id)}
+            >
+              <FaTrashAlt aria-hidden="true" />
+            </button>
+          </li>
+        ))}
+      </ul>
+
+      <div className={`${page.card} ${classes.summary}`}>
+        <p>
+          Items: <strong>{cart.totalCount}</strong>
+        </p>
+        <p>
+          Total:{' '}
+          <strong>
+            <Price price={cart.totalPrice} />
+          </strong>
+        </p>
+        <Link to="/checkout" className={classes.checkout}>
+          Proceed to Checkout
+        </Link>
+      </div>
     </div>
   );
 }
