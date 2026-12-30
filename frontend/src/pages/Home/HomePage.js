@@ -1,52 +1,46 @@
-import React, { useEffect, useReducer } from 'react';
+import { useCallback } from 'react';
 import { useParams } from 'react-router-dom';
+import Loading from '../../components/Loading/Loading';
+import NotFound from '../../components/NotFound/NotFound';
 import Search from '../../components/Search/Search';
 import Tags from '../../components/Tags/Tags';
 import Thumbnails from '../../components/Thumbnails/Thumbnails';
+import Title from '../../components/Title/Title';
+import { useLoad } from '../../hooks/useLoad';
 import {
   getAll,
   getAllByTag,
   getAllTags,
   search,
 } from '../../services/foodService';
-import NotFound from '../../components/NotFound/NotFound';
-
-const initialState = { foods: [], tags: [] };
-
-const reducer = (state, action) => {
-  switch (action.type) {
-    case 'FOODS_LOADED':
-      return { ...state, foods: action.payload };
-    case 'TAGS_LOADED':
-      return { ...state, tags: action.payload };
-    default:
-      return state;
-  }
-};
+import page from '../../styles/page.module.css';
 
 export default function HomePage() {
-  const [state, dispatch] = useReducer(reducer, initialState);
-  const { foods, tags } = state;
   const { searchTerm, tag } = useParams();
-
-  useEffect(() => {
-    getAllTags().then(tags => dispatch({ type: 'TAGS_LOADED', payload: tags }));
-
-    const loadFoods = tag
-      ? getAllByTag(tag)
-      : searchTerm
-      ? search(searchTerm)
-      : getAll();
-
-    loadFoods.then(foods => dispatch({ type: 'FOODS_LOADED', payload: foods }));
-  }, [searchTerm, tag]);
+  const tags = useLoad(getAllTags);
+  const foods = useLoad(
+    useCallback(() => {
+      if (tag) return getAllByTag(tag);
+      return searchTerm ? search(searchTerm) : getAll();
+    }, [searchTerm, tag])
+  );
 
   return (
-    <>
+    <div className={page.page}>
+      <Title title="Available Food" />
       <Search />
-      <Tags tags={tags} />
-      {foods.length === 0 && <NotFound linkText="Reset Search" />}
-      <Thumbnails foods={foods} />
-    </>
+      {tags.data && <Tags tags={tags.data} />}
+      {!foods.data ? (
+        <Loading error={foods.error} onRetry={foods.retry} />
+      ) : foods.data.length === 0 ? (
+        <NotFound
+          message="No food found"
+          linkRoute="/homepage"
+          linkText="Show All Food"
+        />
+      ) : (
+        <Thumbnails foods={foods.data} />
+      )}
+    </div>
   );
 }
