@@ -1,71 +1,73 @@
-import React, { useEffect, useState } from 'react';
+import { useCallback } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { trackOrderById } from '../../services/orderService';
-import NotFound from '../../components/NotFound/NotFound';
-import classes from './orderTrackPage.module.css';
 import DateTime from '../../components/DateTime/DateTime';
+import Loading from '../../components/Loading/Loading';
+import Map from '../../components/Map/Map';
+import NotFound from '../../components/NotFound/NotFound';
 import OrderItemsList from '../../components/OrderItemsList/OrderItemsList';
 import Title from '../../components/Title/Title';
-import Map from '../../components/Map/Map';
+import { STATUS_LABELS } from '../../constants/orderStatus';
+import { useLoad } from '../../hooks/useLoad';
+import { trackOrderById } from '../../services/orderService';
+import page from '../../styles/page.module.css';
 
 export default function OrderTrackPage() {
   const { orderId } = useParams();
-  const [order, setOrder] = useState();
+  const {
+    data: order,
+    error,
+    notFound,
+    retry,
+  } = useLoad(useCallback(() => trackOrderById(orderId), [orderId]));
 
-  useEffect(() => {
-    orderId &&
-      trackOrderById(orderId).then(order => {
-        setOrder(order);
-      });
-  }, [orderId]);
-
-  if (!orderId)
-    return <NotFound message="Order Not Found" linkText="Go To Home Page" />;
+  if (notFound) {
+    return (
+      <NotFound
+        message="Order not found"
+        linkRoute="/orders"
+        linkText="Show My Orders"
+      />
+    );
+  }
+  if (!order) return <Loading error={error} onRetry={retry} />;
 
   return (
-    order && (
-      <div className={classes.container}>
-        <div className={classes.content}>
-          <h1>Order #{order.id}</h1>
-          <div className={classes.header}>
-            <div>
-              <strong>Date</strong>
+    <div className={`${page.page} ${page.stack}`}>
+      <Title title="Order Details" />
+      <div className={page.columns}>
+        <div className={page.card}>
+          <dl className={page.facts}>
+            <dt>Order</dt>
+            <dd>{order.id}</dd>
+            <dt>Date</dt>
+            <dd>
               <DateTime date={order.createdAt} />
-            </div>
-            <div>
-              <strong>Name</strong>
-              {order.name}
-            </div>
-            <div>
-              <strong>Address</strong>
-              {order.address}
-            </div>
-            <div>
-              <strong>State</strong>
-              {order.status}
-            </div>
+            </dd>
+            <dt>Name</dt>
+            <dd>{order.name}</dd>
+            <dt>Address</dt>
+            <dd>{order.address}</dd>
+            <dt>Status</dt>
+            <dd>{STATUS_LABELS[order.status] ?? order.status}</dd>
             {order.paymentId && (
-              <div>
-                <strong>Payment ID</strong>
-                {order.paymentId}
-              </div>
+              <>
+                <dt>Payment</dt>
+                <dd>{order.paymentId}</dd>
+              </>
             )}
-          </div>
-
+          </dl>
           <OrderItemsList order={order} />
         </div>
-
-        <div>
-          <Title title="Your Location" fontSize="1.6rem" />
-          <Map location={order.addressLatLng} readonly={true} />
+        <div className={page.card}>
+          <Title title="Your Location" as="h2" />
+          <Map readonly location={order.addressLatLng} />
         </div>
-
-        {order.status === 'NEW' && (
-          <div className={classes.payment}>
-            <Link to="/payment">Go To Payment</Link>
-          </div>
-        )}
       </div>
-    )
+      {order.status === 'NEW' && (
+        <p className={page.hint}>
+          <Link to="/payment">Finish this order</Link>
+        </p>
+      )}
+    </div>
   );
 }
