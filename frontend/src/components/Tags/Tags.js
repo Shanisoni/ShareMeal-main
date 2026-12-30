@@ -1,4 +1,5 @@
 import { NavLink } from 'react-router-dom';
+import Icon from '../Icon/Icon';
 import classes from './tags.module.css';
 
 export default function Tags({ tags, forFoodPage }) {
@@ -14,6 +15,7 @@ export default function Tags({ tags, forFoodPage }) {
           }
           className={({ isActive }) => (isActive ? classes.active : '')}
         >
+          <Icon name={tag.name === 'All' ? 'food' : 'city'} />
           {tag.name}
           {!forFoodPage && ` (${tag.count})`}
         </NavLink>
