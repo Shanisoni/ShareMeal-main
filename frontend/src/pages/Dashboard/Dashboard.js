@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import Icon from '../../components/Icon/Icon';
 import Title from '../../components/Title/Title';
 import { useAuth } from '../../hooks/useAuth';
 import page from '../../styles/page.module.css';
@@ -7,22 +8,39 @@ import classes from './dashboard.module.css';
 export default function Dashboard() {
   const { user } = useAuth();
   const items = [
-    { title: 'Orders', icon: 'orders', url: '/orders', color: '#c2255c' },
-    { title: 'Profile', icon: 'profile', url: '/profile', color: '#1565c0' },
+    {
+      title: 'Orders',
+      icon: 'orders',
+      url: '/orders',
+      color: 'var(--color-tile-orders)',
+    },
+    {
+      title: 'Profile',
+      icon: 'user',
+      url: '/profile',
+      color: 'var(--color-tile-profile)',
+    },
     {
       title: user.isAdmin ? 'All Food' : 'My Food',
-      icon: 'foods',
+      icon: 'food',
       url: '/admin/foods',
-      color: '#9c36b5',
+      color: 'var(--color-tile-food)',
     },
     {
       title: 'Food Requests',
-      icon: 'users',
+      icon: 'requests',
       url: '/requests',
-      color: '#a14a00',
+      color: 'var(--color-tile-requests)',
     },
     ...(user.isAdmin
-      ? [{ title: 'Users', icon: 'users', url: '/admin/users', color: '#087f5b' }]
+      ? [
+          {
+            title: 'Users',
+            icon: 'users',
+            url: '/admin/users',
+            color: 'var(--color-tile-users)',
+          },
+        ]
       : []),
   ];
 
@@ -36,7 +54,7 @@ export default function Dashboard() {
             to={item.url}
             style={{ backgroundColor: item.color }}
           >
-            <img src={`/icons/${item.icon}.svg`} alt="" />
+            <Icon name={item.icon} size="xl" />
             <h2>{item.title}</h2>
           </Link>
         ))}

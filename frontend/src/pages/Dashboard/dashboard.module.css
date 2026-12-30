@@ -11,9 +11,11 @@
   align-items: center;
   gap: 1.5rem;
   padding: 1.5rem;
-  border-radius: var(--radius);
-  color: white;
-  transition: transform 0.2s ease, filter 0.2s ease;
+  border-radius: var(--radius-lg);
+  color: var(--color-on-accent);
+  transition:
+    transform 0.2s ease,
+    filter 0.2s ease;
 }
 
 .menu a:hover {
@@ -21,13 +23,6 @@
   transform: translateY(-3px);
 }
 
-.menu img {
-  width: 4.5rem;
-  height: 4.5rem;
-  /* The icon files are black. */
-  filter: invert(1);
-}
-
 .menu h2 {
-  font-size: 1.5rem;
+  font-size: var(--font-size-xl);
 }
