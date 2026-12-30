@@ -1,54 +1,45 @@
-import React from 'react';
 import { useForm } from 'react-hook-form';
-import { useAuth } from '../../hooks/useAuth';
-import classes from './profilePage.module.css';
-import Title from '../../components/Title/Title';
-import Input from '../../components/Input/Input';
 import Button from '../../components/Button/Button';
 import ChangePassword from '../../components/ChangePassword/ChangePassword';
+import Input from '../../components/Input/Input';
+import Title from '../../components/Title/Title';
+import { useAuth } from '../../hooks/useAuth';
+import page from '../../styles/page.module.css';
 
 export default function ProfilePage() {
+  const { user, updateProfile } = useAuth();
   const {
     handleSubmit,
     register,
-    formState: { errors },
-  } = useForm();
-
-  const { user, updateProfile } = useAuth();
-
-  const submit = (data) => {
-    updateProfile(data);
-  };
+    formState: { errors, isSubmitting },
+  } = useForm({ defaultValues: { name: user.name, address: user.address } });
 
   return (
-    <div className={classes.container}>
-      <div className={classes.details}>
-        <Title title="Update Profile" />
-        <form onSubmit={handleSubmit(submit)}>
-          <Input
-            defaultValue={user.name}
-            type="text"
-            label="Name"
-            {...register('name', {
-              required: true,
-              minLength: 5,
-            })}
-            error={errors.name}
-          />
-          <Input
-            defaultValue={user.address}
-            type="text" 
-            label="Address"
-            {...register('address', {
-              required: true,
-              minLength: 10,
-            })}
-            error={errors.address}
-          />
-          {/* Updated smaller button */}
-          <Button type="submit" text="Update" backgroundColor="#009e84" className = "bttn" />
-        </form>
-<br/>
+    <div className={`${page.page} ${page.stack}`}>
+      <Title title="My Profile" />
+      <div className={page.columns}>
+        <div className={page.card}>
+          <Title title="Update Profile" as="h2" />
+          <form
+            className={page.form}
+            onSubmit={handleSubmit(updateProfile)}
+            noValidate
+          >
+            <Input
+              label="Name"
+              autoComplete="name"
+              {...register('name', { required: true, minLength: 2 })}
+              error={errors.name}
+            />
+            <Input
+              label="Address"
+              autoComplete="street-address"
+              {...register('address', { required: true, minLength: 5 })}
+              error={errors.address}
+            />
+            <Button type="submit" text="Update" disabled={isSubmitting} />
+          </form>
+        </div>
         <ChangePassword />
       </div>
     </div>
