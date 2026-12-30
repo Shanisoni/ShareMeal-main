@@ -20,6 +20,7 @@ import UsersPage from './pages/UsersPage/UsersPage';
 import UserEditPage from './pages/UserEdit/UserEditPage';
 import FeatureSection from './components/HomeComponents/FeatureSection';
 import ContactPage from './pages/Contact/contact';
+import RequestsPage from './pages/Requests/RequestsPage';
 import NotFound from './components/NotFound/NotFound';
 
 export default function AppRoutes() {
@@ -73,6 +74,14 @@ export default function AppRoutes() {
         element={
           <AuthRoute>
             <OrdersPage />
+          </AuthRoute>
+        }
+      />
+      <Route
+        path="/requests"
+        element={
+          <AuthRoute>
+            <RequestsPage />
           </AuthRoute>
         }
       />

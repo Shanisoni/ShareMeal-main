@@ -15,6 +15,12 @@ export default function Dashboard() {
       url: '/admin/foods',
       color: '#9c36b5',
     },
+    {
+      title: 'Food Requests',
+      icon: 'users',
+      url: '/requests',
+      color: '#a14a00',
+    },
     ...(user.isAdmin
       ? [{ title: 'Users', icon: 'users', url: '/admin/users', color: '#087f5b' }]
       : []),
