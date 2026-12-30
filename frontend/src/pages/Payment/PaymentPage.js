@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import Button from '../../components/Button/Button';
+import Fact, { Facts } from '../../components/Fact/Fact';
 import Loading from '../../components/Loading/Loading';
 import Map from '../../components/Map/Map';
 import NotFound from '../../components/NotFound/NotFound';
@@ -34,7 +35,9 @@ export default function PaymentPage() {
       <NotFound
         message="There is no order to finish"
         linkRoute="/cart"
+        icon="orders"
         linkText="Go To Cart"
+        linkIcon="cart"
       />
     );
   }
@@ -46,12 +49,14 @@ export default function PaymentPage() {
       <Title title="Your Order" />
       <div className={page.columns}>
         <div className={page.card}>
-          <dl className={page.facts}>
-            <dt>Name</dt>
-            <dd>{order.name}</dd>
-            <dt>Address</dt>
-            <dd>{order.address}</dd>
-          </dl>
+          <Facts>
+            <Fact icon="user" name="Name">
+              {order.name}
+            </Fact>
+            <Fact icon="address" name="Address">
+              {order.address}
+            </Fact>
+          </Facts>
           <OrderItemsList order={order} />
         </div>
         <div className={page.card}>
@@ -98,7 +103,12 @@ function ConfirmFreeOrder() {
   return (
     <>
       <p className={page.hint}>This food is free, nothing to pay.</p>
-      <Button text="Confirm Order" onClick={confirm} disabled={isSaving} />
+      <Button
+        icon="success"
+        text="Confirm Order"
+        onClick={confirm}
+        disabled={isSaving}
+      />
     </>
   );
 }
