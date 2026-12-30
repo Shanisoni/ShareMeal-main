@@ -1,21 +1,11 @@
-const fs = require("fs");
-const path = require("path");
-const { execSync } = require("child_process");
+// Puts the built website where the backend serves it from.
+const fs = require('fs');
+const path = require('path');
 
-// Define paths
-const buildPath = path.join(__dirname, "frontend", "build");
-const publicPath = path.join(__dirname, "backend", "src", "public");
+const buildPath = path.join(__dirname, 'frontend', 'build');
+const publicPath = path.join(__dirname, 'backend', 'src', 'public');
 
-// Ensure the public directory exists
-if (!fs.existsSync(publicPath)) {
-  fs.mkdirSync(publicPath, { recursive: true });
-  console.log("✅ Created directory:", publicPath);
-}
-
-// Move the build folder
-try {
-  execSync(`mv ${buildPath} ${publicPath}`, { stdio: "inherit", shell: true });
-  console.log("✅ Moved build folder to backend/src/public");
-} catch (error) {
-  console.error("❌ Error moving build folder:", error.message);
-}
+// Clear the old build first, so a repeated deploy never mixes two versions.
+fs.rmSync(publicPath, { recursive: true, force: true });
+fs.cpSync(buildPath, publicPath, { recursive: true });
+console.log('Copied the website build to backend/src/public');
