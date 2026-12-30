@@ -36,6 +36,7 @@ export default function RegisterPage() {
         >
           <Input
             label="Name"
+            icon="user"
             autoComplete="name"
             {...register('name', { required: true, minLength: 2 })}
             error={errors.name}
@@ -43,6 +44,7 @@ export default function RegisterPage() {
           <Input
             type="email"
             label="Email"
+            icon="email"
             autoComplete="email"
             {...register('email', { required: true, pattern: EMAIL })}
             error={errors.email}
@@ -50,6 +52,7 @@ export default function RegisterPage() {
           <Input
             type="password"
             label="Password (8 or more characters)"
+            icon="password"
             autoComplete="new-password"
             {...register('password', { required: true, minLength: 8 })}
             error={errors.password}
@@ -57,6 +60,7 @@ export default function RegisterPage() {
           <Input
             type="password"
             label="Confirm Password"
+            icon="password"
             autoComplete="new-password"
             {...register('confirmPassword', {
               required: true,
@@ -67,12 +71,14 @@ export default function RegisterPage() {
           />
           <Input
             label="Address"
+            icon="address"
             autoComplete="street-address"
             {...register('address', { required: true, minLength: 5 })}
             error={errors.address}
           />
           <Button
             type="submit"
+            icon="register"
             text={isSubmitting ? 'Please wait...' : 'Register'}
             disabled={isSubmitting}
           />
