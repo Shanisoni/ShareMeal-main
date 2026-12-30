@@ -5,6 +5,7 @@ import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import '@fontsource/montserrat-alternates/latin-400.css';
 import '@fontsource/montserrat-alternates/latin-700.css';
+import './styles/tokens.css';
 import './index.css';
 import './axiosConfig';
 import './interceptors/authInterceptor';
@@ -28,5 +29,5 @@ root.render(
         </CartProvider>
       </AuthProvider>
     </BrowserRouter>
-  </React.StrictMode>
+  </React.StrictMode>,
 );
