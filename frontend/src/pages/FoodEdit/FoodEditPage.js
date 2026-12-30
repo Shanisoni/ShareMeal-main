@@ -1,118 +1,182 @@
-import { useParams } from "react-router-dom";
-import classes from "./foodEdit.module.css";
-import { useForm } from "react-hook-form";
-import { useEffect, useState } from "react";
-import { add, getById, update } from "../../services/foodService";
-// import Title from '../../components/Title/Title';
-import InputContainer from "../../components/InputContainer/InputContainer";
-import Input from "../../components/Input/Input";
-import Button from "../../components/Button/Button";
-import { uploadImage } from "../../services/uploadService";
-import { toast } from "react-toastify";
-import { useNavigate } from "react-router-dom";
+import { useCallback, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { useNavigate, useParams } from 'react-router-dom';
+import { toast } from 'react-toastify';
+import Button from '../../components/Button/Button';
+import Input from '../../components/Input/Input';
+import InputContainer from '../../components/InputContainer/InputContainer';
+import Loading from '../../components/Loading/Loading';
+import NotFound from '../../components/NotFound/NotFound';
+import Title from '../../components/Title/Title';
+import { useLoad } from '../../hooks/useLoad';
+import { add, getById, update } from '../../services/foodService';
+import { checkImage, uploadImage } from '../../services/uploadService';
+import page from '../../styles/page.module.css';
+import { errorMessage } from '../../utils/errorMessage';
+import classes from './foodEdit.module.css';
 
 export default function FoodEditPage() {
   const { foodId } = useParams();
-  const [imageUrl, setImageUrl] = useState();
-  const isEditMode = !!foodId;
+  const {
+    data: food,
+    loading,
+    error,
+    notFound,
+    retry,
+  } = useLoad(
+    useCallback(async () => (foodId ? getById(foodId) : null), [foodId])
+  );
 
+  if (notFound) {
+    return (
+      <NotFound
+        message="Food not found"
+        linkRoute="/admin/foods"
+        linkText="Show My Food"
+      />
+    );
+  }
+  if (loading || error) return <Loading error={error} onRetry={retry} />;
+  return <FoodForm key={foodId ?? 'new'} food={food} />;
+}
+
+function FoodForm({ food }) {
   const navigate = useNavigate();
-
+  const [imageUrl, setImageUrl] = useState(food?.imageUrl);
+  const [isUploading, setIsUploading] = useState(false);
   const {
     handleSubmit,
     register,
-    formState: { errors },
-    reset,
-  } = useForm();
+    formState: { errors, isSubmitting },
+  } = useForm({
+    defaultValues: food
+      ? {
+          name: food.name,
+          price: food.price,
+          quantity: food.quantity,
+          tags: food.tags.join(', '),
+          origins: food.origins.join(', '),
+          cookTime: food.cookTime,
+        }
+      : { price: 0 },
+  });
 
-  useEffect(() => {
-    if (!isEditMode) return;
-
-    getById(foodId).then((food) => {
-      if (!food) return;
-      reset(food);
-      setImageUrl(food.imageUrl);
-    });
-  }, [foodId, isEditMode, reset]);
-
-  const submit = async (foodData) => {
-    const food = { ...foodData, imageUrl };
-
-    if (isEditMode) {
-      await update(food);
-      toast.success(`Food "${food.name}" updated successfully!`);
+  const upload = async event => {
+    const file = event.target.files[0];
+    if (!file) return;
+    const problem = checkImage(file);
+    if (problem) {
+      toast.error(problem);
+      event.target.value = '';
       return;
     }
 
-    const newFood = await add(food);
-    toast.success(`Food "${food.name}" added successfully!`);
-    navigate("/admin/editFood/" + newFood.id, { replace: true });
+    setIsUploading(true);
+    try {
+      setImageUrl(await uploadImage(file));
+    } catch (error) {
+      toast.error(errorMessage(error));
+      event.target.value = '';
+    } finally {
+      setIsUploading(false);
+    }
   };
 
-  const upload = async (event) => {
-    setImageUrl(null);
-    const imageUrl = await uploadImage(event);
-    setImageUrl(imageUrl);
+  const submit = async values => {
+    if (!imageUrl) {
+      toast.warning('Please add a photo of the food');
+      return;
+    }
+
+    try {
+      if (food) {
+        await update({ ...values, id: food.id, imageUrl });
+        toast.success(`"${values.name}" updated`);
+      } else {
+        await add({ ...values, imageUrl });
+        toast.success(`Thank you! "${values.name}" is listed now`);
+      }
+      navigate('/admin/foods');
+    } catch (error) {
+      toast.error(errorMessage(error));
+    }
   };
-   
+
   return (
-    <div className={classes.container}>
-      <div className={classes.content}>
-        {/* <Title title={isEditMode ? 'Edit Food' : 'Add Food'} /> */}
-        <h1>Add Food</h1>
+    <div className={`${page.page} ${page.narrow}`}>
+      <div className={page.card}>
+        <Title title={food ? 'Edit Food' : 'Donate Food'} />
         <form
-          className={classes.form}
+          className={page.form}
           onSubmit={handleSubmit(submit)}
           noValidate
-        >   
-          <InputContainer label="Select Image">
-            <div class="file-upload-container">
-              <input type="file" onChange={upload} accept="image/jpeg" />
-            </div>
+        >
+          <InputContainer
+            label="Photo (JPG, PNG or WebP, up to 5 MB)"
+            htmlFor="food-photo"
+          >
+            <input
+              id="food-photo"
+              className={classes.file}
+              type="file"
+              onChange={upload}
+              accept="image/jpeg,image/png,image/webp"
+              disabled={isUploading}
+            />
           </InputContainer>
-
-          {imageUrl && (
-            <a href={imageUrl} className={classes.image_link} target="blank">
-              <img src={imageUrl} alt="Uploaded" />
-            </a>
+          {isUploading && <p role="status">Uploading photo...</p>}
+          {imageUrl && !isUploading && (
+            <img src={imageUrl} alt="Food" className={classes.preview} />
           )}
-
           <Input
-            type="text"
             label="Food Name"
-            {...register("name", { required: true, minLength: 5 })}
+            {...register('name', { required: true, minLength: 3 })}
             error={errors.name}
           />
-
+          <div className={classes.pair}>
+            <Input
+              type="number"
+              min="0"
+              step="0.01"
+              label="Price in $ (0 = free)"
+              {...register('price', {
+                required: true,
+                min: { value: 0, message: 'Cannot be below 0' },
+              })}
+              error={errors.price}
+            />
+            <Input
+              type="number"
+              min="0"
+              step="0.1"
+              label="Quantity in kg"
+              {...register('quantity', {
+                min: { value: 0, message: 'Cannot be below 0' },
+              })}
+              error={errors.quantity}
+            />
+          </div>
           <Input
-            type="number"
-            label="Quanitity (in Kg)"
-            {...register("price", { required: true })}
-            error={errors.price}
-          />
-
-          <Input
-            type="text"
             label="City"
-            {...register("tags")}
+            {...register('tags', { required: true })}
             error={errors.tags}
           />
-
           <Input
-            type="text"
             label="Locality"
-            {...register("origins", { required: true })}
+            {...register('origins', { required: true })}
             error={errors.origins}
           />
-
           <Input
-            type="text"
-            label="Expiry Time"
-            {...register("cookTime", { required: true })}
+            label="Good for how many hours?"
+            placeholder="4-6"
+            {...register('cookTime', { required: true })}
             error={errors.cookTime}
           />
-
-          <Button type="submit" text={isEditMode ? "Update" : "Upload"} />
+          <Button
+            type="submit"
+            text={food ? 'Update' : 'Donate'}
+            disabled={isSubmitting || isUploading}
+          />
         </form>
       </div>
     </div>
