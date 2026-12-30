@@ -24,7 +24,7 @@ export default function FoodEditPage() {
     notFound,
     retry,
   } = useLoad(
-    useCallback(async () => (foodId ? getById(foodId) : null), [foodId])
+    useCallback(async () => (foodId ? getById(foodId) : null), [foodId]),
   );
 
   if (notFound) {
@@ -33,6 +33,7 @@ export default function FoodEditPage() {
         message="Food not found"
         linkRoute="/admin/foods"
         linkText="Show My Food"
+        linkIcon="food"
       />
     );
   }
@@ -113,12 +114,9 @@ function FoodForm({ food }) {
     <div className={`${page.page} ${page.narrow}`}>
       <div className={page.card}>
         <Title title={food ? 'Edit Food' : 'Donate Food'} />
-        <form
-          className={page.form}
-          onSubmit={handleSubmit(submit)}
-          noValidate
-        >
+        <form className={page.form} onSubmit={handleSubmit(submit)} noValidate>
           <InputContainer
+            icon="photo"
             label="Photo (JPG, PNG or WebP, up to 5 MB)"
             htmlFor="food-photo"
           >
@@ -137,6 +135,7 @@ function FoodForm({ food }) {
           )}
           <Input
             label="Food Name"
+            icon="food"
             {...register('name', { required: true, minLength: 3 })}
             error={errors.name}
           />
@@ -146,6 +145,7 @@ function FoodForm({ food }) {
               min="0"
               step="0.01"
               label="Price in $ (0 = free)"
+              icon="price"
               {...register('price', {
                 required: true,
                 min: { value: 0, message: 'Cannot be below 0' },
@@ -157,6 +157,7 @@ function FoodForm({ food }) {
               min="0"
               step="0.1"
               label="Quantity in kg"
+              icon="weight"
               {...register('quantity', {
                 min: { value: 0, message: 'Cannot be below 0' },
               })}
@@ -169,6 +170,7 @@ function FoodForm({ food }) {
             max="1000"
             step="1"
             label="Portions (how many people can order)"
+            icon="portions"
             {...register('portions', {
               required: true,
               min: {
@@ -181,16 +183,19 @@ function FoodForm({ food }) {
           />
           <Input
             label="City"
+            icon="city"
             {...register('tags', { required: true })}
             error={errors.tags}
           />
           <Input
             label="Locality"
+            icon="address"
             {...register('origins', { required: true })}
             error={errors.origins}
           />
           <Input
             label="Good for how many hours?"
+            icon="time"
             placeholder="4-6"
             {...register('cookTime', { required: true })}
             error={errors.cookTime}
@@ -200,6 +205,7 @@ function FoodForm({ food }) {
           </p>
           <Button
             type="submit"
+            icon={food ? 'save' : 'donate'}
             text={food ? 'Update' : 'Donate'}
             disabled={isSubmitting || isUploading}
           />
