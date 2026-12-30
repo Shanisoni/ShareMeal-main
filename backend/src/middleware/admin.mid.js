@@ -1,9 +1,3 @@
-import { UNAUTHORIZED } from '../constants/httpStatus.js';
-import authMid from './auth.mid.js';
-const adminMid = (req, res, next) => {
-  if (!req.user.isAdmin) res.status(UNAUTHORIZED).send();
+import authMid, { adminOnly } from './auth.mid.js';
 
-  return next();
-};
-
-export default [authMid, adminMid];
+export default [authMid, adminOnly];

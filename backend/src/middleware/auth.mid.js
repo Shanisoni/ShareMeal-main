@@ -1,16 +1,52 @@
 import jwt from 'jsonwebtoken';
-import { UNAUTHORIZED } from '../constants/httpStatus.js';
+import handler from 'express-async-handler';
+import { FORBIDDEN, UNAUTHORIZED } from '../constants/httpStatus.js';
+import { UserModel } from '../models/user.model.js';
+import { HttpError } from '../utils/httpError.js';
 
-export default (req, res, next) => {
-  const token = req.headers.access_token;
-  if (!token) return res.status(UNAUTHORIZED).send();
+const readToken = req => {
+  const header = req.get('authorization') ?? '';
+  return header.startsWith('Bearer ') ? header.slice(7) : null;
+};
 
+const signInAgain = () => new HttpError(UNAUTHORIZED, 'Please log in again');
+
+/**
+ * Lets the request through only for a real, active user. The account is read
+ * from the database every time, so blocking someone or removing their admin
+ * role works at once and not only when their login expires.
+ */
+export default handler(async (req, res, next) => {
+  const token = readToken(req);
+  if (!token) throw new HttpError(UNAUTHORIZED, 'Please log in first');
+
+  let decoded;
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    req.user = decoded;
-  } catch (error) {
-    res.status(UNAUTHORIZED).send();
+    decoded = jwt.verify(token, process.env.JWT_SECRET, {
+      algorithms: ['HS256'],
+    });
+  } catch {
+    throw signInAgain();
   }
 
-  return next();
-};
+  const user = await UserModel.findById(decoded.id);
+  if (!user) throw signInAgain();
+  if (user.isBlocked) {
+    throw new HttpError(UNAUTHORIZED, 'This account is blocked');
+  }
+
+  // A login made before the last password change is no longer valid.
+  // Token times are whole seconds, so compare whole seconds.
+  const changedAt = Math.floor((user.passwordChangedAt?.getTime() ?? 0) / 1000);
+  if (decoded.iat < changedAt) throw signInAgain();
+
+  req.user = user;
+  next();
+});
+
+export const adminOnly = (req, res, next) =>
+  next(
+    req.user?.isAdmin
+      ? undefined
+      : new HttpError(FORBIDDEN, 'Only an admin can do this')
+  );
