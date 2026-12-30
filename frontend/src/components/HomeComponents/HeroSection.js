@@ -1,43 +1,39 @@
-import React from "react";
 import { Link } from 'react-router-dom';
-import "./HeroSection.css";
-import backgroundImage from "../../images/bg.jpg"
+import backgroundImage from '../../images/bg.jpg';
+import classes from './home.module.css';
 
-const HeroSection = () => {
+export default function HeroSection() {
   return (
-    <section className="hero-section" style={{ backgroundImage: `url(${backgroundImage})` }} >
-      <div className="container">
-        <div className="text-content">
-          <h1 className="title">
-          Share Meal
-           <br/>
-           
-          </h1>
-          <span className="titl" >Connecting Hearts Through Meals</span>
-          <p className="description">
-          Join ShareMeal to connect surplus food with those in need. <br/>
-          Individuals and organizations alike can easily share and collect meals, <br/>
-          helping to reduce food waste and support the community. 
+    <section
+      className={classes.hero}
+      style={{ backgroundImage: `url(${backgroundImage})` }}
+    >
+      <div className={classes.heroInner}>
+        <div className={classes.heroText}>
+          <h1>Share Meal</h1>
+          <p className={classes.tagline}>Connecting Hearts Through Meals</p>
+          <p className={classes.lead}>
+            Join ShareMeal to connect surplus food with those in need.
+            Individuals and organizations alike can easily share and collect
+            meals, helping to reduce food waste and support the community.
           </p>
-          <div className="">
-            <Link to="/admin/addFood">
-            <button className="btn primary-btn">Donate</button>
+          <div className={classes.heroButtons}>
+            <Link to="/admin/addFood" className={classes.donate}>
+              Donate
             </Link>
-            <Link to = "/homepage">
-            <button className="btn secondary-btn">Collect</button>
+            <Link to="/homepage" className={classes.collect}>
+              Collect
             </Link>
           </div>
         </div>
-        <div className="image-container">
-          <img
-            className="hero-image"
-            alt="hero"
-            src="https://res.cloudinary.com/dl7e8qndf/image/upload/v1739971834/Charity-cuate_lkklps.png"
-          />
-        </div>
+        <img
+          className={classes.heroImage}
+          alt="Two people filling a jar with hearts"
+          src="https://res.cloudinary.com/dl7e8qndf/image/upload/f_auto,q_auto,w_1000/v1739971834/Charity-cuate_lkklps.png"
+          width="500"
+          height="500"
+        />
       </div>
     </section>
   );
-};
-
-export default HeroSection;
+}
