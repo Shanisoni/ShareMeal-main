@@ -1,45 +1,38 @@
-import React from "react";
-import { Link } from "react-router-dom";
-import { FaLocationDot } from "react-icons/fa6";
-import { FaRegHeart, FaHeart } from "react-icons/fa"; // For Favorite Toggle
-import classes from "./thumbnails.module.css";
+import { FaHeart } from 'react-icons/fa';
+import { FaLocationDot } from 'react-icons/fa6';
+import { Link } from 'react-router-dom';
+import { expiryText } from '../../utils/expiryText';
+import Price from '../Price/Price';
+import classes from './thumbnails.module.css';
 
 export default function Thumbnails({ foods }) {
   return (
     <ul className={classes.list}>
-      {foods.map((food) => (
-        <li key={food.id} className={classes.card}>
-          <Link to={`/food/${food.id}`}>
-            {/* Food Image */}
-            <div className={classes.imageContainer}>
-              <img className={classes.image} src={food.imageUrl} alt={food.name} />
-              <span className={classes.favorite}>
-                {food.favorite ? <FaHeart color="red" /> : <FaRegHeart />}
-              </span>
-            </div>
-
-            {/* Food Details */}
+      {foods.map(food => (
+        <li key={food.id}>
+          <Link to={`/food/${food.id}`} className={classes.card}>
+            <img
+              className={classes.image}
+              src={food.imageUrl}
+              alt=""
+              loading="lazy"
+            />
+            {food.favorite && (
+              <FaHeart className={classes.favorite} aria-label="Favorite" />
+            )}
             <div className={classes.content}>
-              <h3 className={classes.name}>{food.name}</h3>
-
-              <div className={classes.product_item_footer}>
-                <div className={classes.origins}>
-                  {food.origins.map((origin) => (
-                    <span key={origin} className={classes.tag}>
-                      <FaLocationDot /> {origin}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              <div className={classes.details}>
-                <span className={classes.tag}>City: {food.tags}</span>
-                <span className={classes.expiry}>⏳ {food.cookTime} Hours</span>
-              </div>
-
-              <div className={classes.priceContainer}>
-                <h5 className={classes.price}>₹{food.price}</h5>
-              </div>
+              <h2 className={classes.name}>{food.name}</h2>
+              <p className={classes.place}>
+                <FaLocationDot aria-hidden="true" />{' '}
+                {[...food.origins, ...food.tags].join(', ')}
+              </p>
+              <p className={classes.expiry}>
+                Best within {expiryText(food.cookTime)}
+              </p>
+              <p className={classes.price}>
+                <Price price={food.price} />
+                {food.quantity > 0 && <small>{food.quantity} kg</small>}
+              </p>
             </div>
           </Link>
         </li>
