@@ -1,10 +1,11 @@
 import { useCallback } from 'react';
 import DateTime from '../../components/DateTime/DateTime';
+import Fact, { Facts } from '../../components/Fact/Fact';
 import Loading from '../../components/Loading/Loading';
 import NotFound from '../../components/NotFound/NotFound';
+import OrderStatus from '../../components/OrderStatus/OrderStatus';
 import Pagination, { usePage } from '../../components/Pagination/Pagination';
 import Title from '../../components/Title/Title';
-import { STATUS_LABELS } from '../../constants/orderStatus';
 import { useLoad } from '../../hooks/useLoad';
 import { getReceived } from '../../services/orderService';
 import page from '../../styles/page.module.css';
@@ -14,7 +15,7 @@ import classes from './requestsPage.module.css';
 export default function RequestsPage() {
   const pageNumber = usePage();
   const { data, error, retry } = useLoad(
-    useCallback(() => getReceived(pageNumber), [pageNumber])
+    useCallback(() => getReceived(pageNumber), [pageNumber]),
   );
 
   if (!data) return <Loading error={error} onRetry={retry} />;
@@ -22,8 +23,10 @@ export default function RequestsPage() {
     return (
       <NotFound
         message="Nobody has ordered your food yet"
+        icon="requests"
         linkRoute="/admin/foods"
         linkText="Show My Food"
+        linkIcon="food"
       />
     );
   }
@@ -39,28 +42,27 @@ export default function RequestsPage() {
                 .map(({ name, quantity }) => `${name} × ${quantity}`)
                 .join(', ')}
             </h2>
-            <dl className={page.facts}>
-              <dt>From</dt>
-              <dd>{request.name}</dd>
+            <Facts>
+              <Fact icon="user" name="From">
+                {request.name}
+              </Fact>
               {request.email && (
-                <>
-                  <dt>Email</dt>
-                  <dd>
-                    <a className={page.link} href={`mailto:${request.email}`}>
-                      {request.email}
-                    </a>
-                  </dd>
-                </>
+                <Fact icon="email" name="Email">
+                  <a className={page.link} href={`mailto:${request.email}`}>
+                    {request.email}
+                  </a>
+                </Fact>
               )}
-              <dt>Address</dt>
-              <dd>{request.address}</dd>
-              <dt>Date</dt>
-              <dd>
+              <Fact icon="address" name="Address">
+                {request.address}
+              </Fact>
+              <Fact icon="date" name="Date">
                 <DateTime date={request.createdAt} />
-              </dd>
-              <dt>Status</dt>
-              <dd>{STATUS_LABELS[request.status] ?? request.status}</dd>
-            </dl>
+              </Fact>
+              <Fact icon="orders" name="Status">
+                <OrderStatus status={request.status} />
+              </Fact>
+            </Facts>
           </li>
         ))}
       </ul>

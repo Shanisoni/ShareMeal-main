@@ -6,6 +6,6 @@
 
 .foods {
   margin-bottom: 0.9rem;
-  font-size: 1.15rem;
+  font-size: var(--font-size-lg);
   overflow-wrap: anywhere;
 }
