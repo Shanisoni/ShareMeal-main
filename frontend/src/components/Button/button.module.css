@@ -1,77 +1,25 @@
-.container {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 100%;
-  margin-top: 20px;
-}
-
 .button {
+  justify-self: center;
+  min-width: 13rem;
+  max-width: 100%;
+  padding: 0.8rem 1.8rem;
+  background: linear-gradient(135deg, var(--action), var(--action-strong));
   border: none;
-  outline: none;
-  font-weight: bold;
-  font-size: 1.2rem;
   border-radius: 50px;
-  width: 240px;
-  height: 55px;
-  background: linear-gradient(135deg, #ff7b00, #ff3d00);
+  box-shadow: 0 5px 15px rgba(194, 65, 12, 0.35);
   color: white;
-  text-transform: none !important;
-  letter-spacing: 1px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  transition: all 0.3s ease-in-out;
-  position: relative;
-  overflow: hidden;
-  box-shadow: 0 5px 15px rgba(255, 61, 0, 0.4);
-}
-
-/* Ripple Hover Effect */
-.button::before {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 300%;
-  height: 300%;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.3) 0%, transparent 70%);
-  transition: all 0.4s ease-out;
-  transform: translate(-50%, -50%) scale(0);
-}
-
-.button:hover::before {
-  transform: translate(-50%, -50%) scale(1);
-}
-
-.button:hover {
   cursor: pointer;
-  background: linear-gradient(135deg, #ff3d00, #ff7b00);
-  box-shadow: 0 8px 20px rgba(255, 61, 0, 0.6);
-  transform: translateY(-3px);
+  font-size: 1.05rem;
+  font-weight: 700;
+  transition: transform 0.2s ease, filter 0.2s ease;
 }
 
-.button:active {
-  transform: scale(0.95);
-  box-shadow: 0 3px 8px rgba(255, 61, 0, 0.4);
+.button:hover:not(:disabled) {
+  filter: brightness(1.12);
+  transform: translateY(-2px);
 }
 
-/* 🌍 Mobile Responsiveness */
-@media (max-width: 768px) {
-  .button {
-    width: 80%; /* Adjust width to be responsive */
-    max-width: 280px;
-    height: 50px;
-    font-size: 1rem;
-  }
-}
-
-@media (max-width: 480px) {
-  .button {
-    width: 100% !important; /* Wider for small screens */
-    max-width: 260px;
-    height: 48px;
-    font-size: 0.9rem;
-    letter-spacing: 0.5px;
-  }
+.button:disabled {
+  cursor: progress;
+  opacity: 0.6;
 }
