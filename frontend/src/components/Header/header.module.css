@@ -1,206 +1,171 @@
-@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap');
-
-/* Header Styling */
 .header {
-  background-color: #142a6b;
-  padding: 10px 20px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  position: relative;
-  margin-bottom: -20px;
+  position: sticky;
+  top: 0;
+  z-index: 1100; /* above the map */
+  background: var(--header);
 }
 
 .container {
+  position: relative;
   display: flex;
   align-items: center;
-  width: 100%;
-  justify-content: space-between;
+  gap: 1rem;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0.5rem 1.25rem;
 }
 
-/* Logo Styling */
 .logo {
-  font-size: 28px;
-  font-weight: bold;
-  color: white;
-  text-decoration: none;
   display: flex;
   align-items: center;
+  gap: 0.4rem;
+  font-size: 1.45rem;
+  font-weight: 700;
 }
 
-.logo img {
-  width: 50px;
-  height: 50px;
-  margin-right: 5px;
-}
-
-/* Navigation Styling */
-.nav {
+.menu {
   display: flex;
+  flex: 1;
   align-items: center;
-  flex-grow: 1;
-  justify-content: center;
+  gap: 0.25rem;
 }
 
-.nav ul {
-  list-style: none;
-  display: flex;
-  align-items: center;
-  gap: 30px;
-  padding: 0;
+.menu > a:first-child {
+  margin-left: auto;
 }
 
-.nav ul li {
-  display: flex;
-}
-
-.nav ul li a {
-  color: white;
-  font-size: 21px;
-  font-weight: 500;
-  text-decoration: none;
-  font-family: "Montserrat", sans-serif;
-  padding: 10px 15px;
+.menu > a {
+  padding: 0.4rem 0.85rem;
   border: 1.5px solid transparent;
   border-radius: 28px;
-  transition: color 0.3s ease, border-color 0.3s ease;
+  font-weight: 600;
 }
 
-.nav ul li a:hover {
+.menu > a:hover,
+.menu > a.active {
   border-color: #ffd700;
   color: #ffd700;
 }
 
-/* Desktop Login Button */
-.loginButton {
+.account {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
   margin-left: auto;
-  background-color: #8b8b88;
-  border-radius: 8px;
-  padding: 10px 22px;
-  font-family: "Montserrat", sans-serif;
-  font-weight: bold;
-  transition: background-color 0.3s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.username {
+  max-width: 10rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.username:hover {
+  text-decoration: underline;
+}
+
+.accountButton {
+  padding: 0.45rem 1.2rem;
+  background: var(--highlight);
   border: none;
+  border-radius: 8px;
+  color: #111736;
   cursor: pointer;
+  font-weight: 700;
 }
 
-.loginButton a {
-  color: #ebebeb;
-  font-size: 21px;
-  text-decoration: none;
+.accountButton:hover {
+  background: #ffd700;
 }
 
-.loginButton:hover {
-  background-color: #c0a823;
-  transform: scale(1.);
-  box-shadow: 0px 4px 10px rgba(255, 204, 0, 0.4);
+.cart {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  font-size: 1.35rem;
 }
 
-/* Hamburger Menu (Hidden on Large Screens) */
-.hamburger {
-  display: none;
-  font-size: 24px;
-  color: white;
-  cursor: pointer;
-  position: absolute;
-  right: 20px; /* Shifted to Right */
-  top: 15px;
-}
-
-/* Mobile Menu (Hidden by Default) */
-.mobileMenu {
-  display: none;
-  position: absolute;
-  top: 60px;
-  left: 0;
-  width: 100%;
-  background: #0a0e1a;
-  padding: 20px;
-  text-align: center;
-}
-
-.mobileMenu.open {
-  display: block;
-}
-
-.mobileMenu ul {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-
-.mobileMenu ul li {
-  margin: 10px 0;
-}
-
-.mobileMenu ul li a {
-  color: white;
-  font-size: 18px;
-  text-decoration: none;
-  padding: 10px 15px;
-  display: block;
-  transition: color 0.3s ease;
-}
-
-.mobileMenu ul li a:hover {
+.cart:hover {
   color: #ffd700;
 }
 
-/* Mobile Login Button (Inside Hamburger Menu) */
-.mobileLoginButton {
-  background-color: #ffcc00;
-  padding: 6px 15px;  /* Optimized padding */
-  border-radius: 6px;
-  margin: 10px auto;
-  display: inline-block;
-  width: fit-content;
+.cart span {
+  position: absolute;
+  top: 0;
+  right: 0;
+  min-width: 1.25rem;
+  padding: 0 0.3rem;
+  background: var(--action);
+  border-radius: 1rem;
+  color: white;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.25rem;
   text-align: center;
-  font-family: "Montserrat", sans-serif;
-  font-weight: bold;
-  transition: background-color 0.3s ease, transform 0.2s ease;
 }
 
-.mobileLoginButton a {
-  color: #142a6b;
-  font-size: 16px;
-  text-decoration: none;
+.hamburger {
+  display: none;
+  width: 44px;
+  height: 44px;
+  background: none;
+  border: none;
+  color: white;
+  cursor: pointer;
+  font-size: 1.5rem;
 }
 
-.mobileLoginButton:hover {
-  background-color: #ffd700;
-  transform: scale(1.05);
-}
-
-/* Responsive Design */
-@media (max-width: 768px) {
-  .nav {
-    display: none; /* Hide normal nav */
+@media (max-width: 900px) {
+  .logo {
+    margin-right: auto;
+    font-size: 1.3rem;
   }
 
-  .loginButton {
-    display: none; /* Hide normal login button */
+  .logo img {
+    width: 42px;
+    height: 42px;
+  }
+
+  .container {
+    gap: 0.25rem;
+    padding: 0.4rem 1rem;
   }
 
   .hamburger {
-    display: block; /* Show hamburger on mobile */
+    display: block;
   }
-}
 
-/* Username Styling (Visible only on large screens) */
-.username {
-  color: white;
-  font-size: 24px;
-  letter-spacing: 1px;
-  /* font-weight: bold; */
-  /* margin-left: 20px; */
-  display: block;
-}
-
-/* Hide username on small screens */
-@media (max-width: 768px) {
-  .username {
+  .menu {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
     display: none;
+    flex-direction: column;
+    gap: 0.4rem;
+    padding: 1.25rem;
+    background: #0a0e1a;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .menu.open {
+    display: flex;
+  }
+
+  .menu > a:first-child,
+  .account {
+    margin-left: 0;
+  }
+
+  .menu > a {
+    padding: 0.6rem 1.5rem;
+  }
+
+  .account {
+    flex-direction: column;
+    margin-top: 0.5rem;
   }
 }
-

@@ -1,77 +1,92 @@
-import React, { useState } from "react";
-import { Link } from "react-router-dom";
-import { useAuth } from "../../hooks/useAuth";
-import classes from "./header.module.css";
+import { useEffect, useState } from 'react';
+import { FaShoppingCart } from 'react-icons/fa';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { useAuth } from '../../hooks/useAuth';
+import { useCart } from '../../hooks/useCart';
+import classes from './header.module.css';
 
 export default function Header() {
   const { user, logout } = useAuth();
+  const { cart } = useCart();
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
 
-  const toggleMenu = () => {
-    setMenuOpen(!menuOpen);
+  useEffect(() => setMenuOpen(false), [pathname]);
+
+  const handleLogout = () => {
+    setMenuOpen(false);
+    navigate('/');
+    logout();
   };
-  
+
+  const pages = [
+    ['/', 'Home'],
+    ['/homepage', 'Foods'],
+    ['/about', 'About'],
+    ['/contact', 'Contact'],
+    ...(user ? [['/dashboard', 'Dashboard']] : []),
+  ];
+
   return (
     <header className={classes.header}>
       <div className={classes.container}>
         <Link to="/" className={classes.logo}>
-          <img src="/images/logo.png" alt="Logo" />
+          <img src="/images/logo.png" alt="" width="50" height="50" />
           ShareMeal
         </Link>
 
-
-
-        <nav className={classes.nav}>
-          <ul>
-            <li><Link to="/" className="headertext">Home</Link></li>
-            <li><Link to="/about" className="headertext">About</Link></li>
-            <li><Link to="/contact" className="headertext">Contact</Link></li>
-            {user && <li><Link to="/dashboard" className="headertext">Dashboard</Link></li>}
-          </ul>
+        <nav
+          id="main-menu"
+          className={`${classes.menu} ${menuOpen ? classes.open : ''}`}
+        >
+          {pages.map(([route, name]) => (
+            <NavLink
+              key={route}
+              to={route}
+              end
+              className={({ isActive }) => (isActive ? classes.active : '')}
+            >
+              {name}
+            </NavLink>
+          ))}
+          <span className={classes.account}>
+            {user ? (
+              <>
+                <Link to="/profile" className={classes.username}>
+                  {user.name}
+                </Link>
+                <button className={classes.accountButton} onClick={handleLogout}>
+                  Logout
+                </button>
+              </>
+            ) : (
+              <Link to="/login" className={classes.accountButton}>
+                Login
+              </Link>
+            )}
+          </span>
         </nav>
 
-        {user && (
-          <span className={classes.username}>{user.name}</span> // Username appears only on large screens
-        )}
+        <Link
+          to="/cart"
+          className={classes.cart}
+          aria-label={`Cart, ${cart.totalCount} items`}
+        >
+          <FaShoppingCart aria-hidden="true" />
+          {cart.totalCount > 0 && <span>{cart.totalCount}</span>}
+        </Link>
 
-
-
-        {!user && (
-          <li className={classes.loginButton}>
-            <Link to="/login">Login</Link>
-          </li>
-        )}
-
-
-
-        <div className={classes.hamburger} onClick={toggleMenu}>
-          {menuOpen ? <span className={classes.close}>&#x2715;</span> : <span className={classes.burger}>&#9776;</span>}
-        </div>
+        <button
+          className={classes.hamburger}
+          onClick={() => setMenuOpen(open => !open)}
+          aria-label="Menu"
+          aria-expanded={menuOpen}
+          aria-controls="main-menu"
+        >
+          {menuOpen ? '✕' : '☰'}
+        </button>
       </div>
-
-
-
-      {/* Mobile Menu */}
-      <div className={`${classes.mobileMenu} ${menuOpen ? classes.open : ""}`}>
-        <ul>
-          <li><Link to="/" onClick={toggleMenu}>Home</Link></li>
-          <li><Link to="/contact" onClick={toggleMenu}>Contact</Link></li>
-          {user && <li><Link to="/dashboard" onClick={toggleMenu}>Dashboard</Link></li>}
-          {!user && (
-            <li className={classes.mobileLoginButton}>
-              <Link to="/login" onClick={toggleMenu}>Login</Link>
-            </li>
-          )}
-
-
-          {/* Logout button in mobile menu */}
-          {user && (
-            <li className={classes.mobileLogout} onClick={logout}>
-              <Link to="#">Logout</Link>
-            </li>
-          )}
-        </ul>
-      </div>
-    </header> 
+    </header>
   );
 }
