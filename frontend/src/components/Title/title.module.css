@@ -1,13 +1,13 @@
 .title {
   margin-bottom: 1.25rem;
-  color: var(--text);
+  color: var(--color-text);
   text-align: center;
 }
 
 h1.title {
-  font-size: 1.9rem;
+  font-size: var(--font-size-2xl);
 }
 
 h2.title {
-  font-size: 1.35rem;
+  font-size: var(--font-size-xl);
 }
