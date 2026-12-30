@@ -1,5 +1,5 @@
-import { Link } from 'react-router-dom';
 import backgroundImage from '../../images/bg.jpg';
+import Button from '../Button/Button';
 import classes from './home.module.css';
 
 export default function HeroSection() {
@@ -18,12 +18,18 @@ export default function HeroSection() {
             meals, helping to reduce food waste and support the community.
           </p>
           <div className={classes.heroButtons}>
-            <Link to="/admin/addFood" className={classes.donate}>
-              Donate
-            </Link>
-            <Link to="/homepage" className={classes.collect}>
-              Collect
-            </Link>
+            <Button
+              to="/admin/addFood"
+              text="Donate"
+              icon="donate"
+              variant="primary"
+            />
+            <Button
+              to="/homepage"
+              text="Collect"
+              icon="collect"
+              variant="highlight"
+            />
           </div>
         </div>
         <img

@@ -16,19 +16,20 @@
 }
 
 .heroText h1 {
-  font-size: clamp(2.6rem, 6vw, 4.3rem);
+  font-size: var(--font-size-display);
 }
 
 .tagline {
+  text-wrap: balance;
   margin: 0.75rem 0 1.25rem;
-  font-family: var(--heading-font);
-  font-size: clamp(1.3rem, 2.6vw, 1.75rem);
+  font-family: var(--font-heading);
+  font-size: var(--font-size-xl);
   line-height: 1.3;
 }
 
 .lead {
   max-width: 34rem;
-  color: var(--muted);
+  color: var(--color-text-muted);
 }
 
 .heroButtons {
@@ -36,31 +37,6 @@
   flex-wrap: wrap;
   gap: 1.25rem;
   margin-top: 2rem;
-}
-
-.donate,
-.collect {
-  flex: 0 1 11rem;
-  padding: 0.75rem 1.25rem;
-  border-radius: 0.5rem;
-  font-weight: 700;
-  text-align: center;
-  transition: transform 0.2s ease;
-}
-
-.donate {
-  background: var(--primary);
-  color: white;
-}
-
-.collect {
-  background: var(--highlight);
-  color: #111736;
-}
-
-.donate:hover,
-.collect:hover {
-  transform: scale(1.05);
 }
 
 .heroImage {
@@ -77,8 +53,8 @@
 }
 
 .heading {
-  font-size: clamp(1.8rem, 4.5vw, 2.8rem);
-  font-weight: 700;
+  font-size: var(--font-size-3xl);
+  font-weight: var(--font-weight-bold);
   text-align: center;
 }
 
@@ -87,15 +63,15 @@
   width: 5rem;
   height: 0.25rem;
   margin: 0.9rem auto 0;
-  background: #6366f1;
-  border-radius: 0.25rem;
+  background: var(--color-primary);
+  border-radius: var(--radius-full);
   content: '';
 }
 
 .intro {
   max-width: 44rem;
   margin: 1.25rem auto 2.5rem;
-  color: var(--muted);
+  color: var(--color-text-muted);
   text-align: center;
 }
 
@@ -108,9 +84,9 @@
 
 .card {
   padding: 1rem;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
   text-align: center;
   transition: transform 0.25s ease;
 }
@@ -122,18 +98,25 @@
 .card img {
   width: 100%;
   height: 10rem;
-  border-radius: 0.5rem;
+  border-radius: var(--radius-md);
   object-fit: cover;
 }
 
 .card h3 {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
   margin: 1rem 0 0.5rem;
-  font-size: 1.1rem;
+  font-size: var(--font-size-lg);
+}
+
+.card svg {
+  color: var(--color-highlight);
 }
 
 .card p {
-  color: var(--muted);
-  font-size: 0.9rem;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
 }
 
 .team {
@@ -148,23 +131,23 @@
   align-items: center;
   gap: 1rem;
   padding: 1.5rem;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
 }
 
 .member img {
-  border-radius: 50%;
+  border-radius: var(--radius-full);
   object-fit: cover;
 }
 
 .member h3 {
-  font-size: 1rem;
+  font-size: var(--font-size-md);
 }
 
 .member p {
-  color: var(--muted);
-  font-size: 0.9rem;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
 }
 
 /* Footer */
@@ -175,23 +158,23 @@
   justify-content: space-between;
   gap: 1rem 2rem;
   padding: 1.5rem max(1.25rem, calc((100% - 1300px) / 2));
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--color-border);
 }
 
 .footerLogo {
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  font-size: 1.15rem;
-  font-weight: 600;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
 }
 
 .footer p {
-  font-size: 0.9rem;
+  font-size: var(--font-size-sm);
 }
 
 .footer a:hover {
-  color: var(--highlight);
+  color: var(--color-highlight);
 }
 
 .social {
@@ -201,9 +184,8 @@
 .social a {
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
-  font-size: 1.15rem;
+  width: var(--size-touch);
+  height: var(--size-touch);
 }
 
 @media (max-width: 1000px) {
