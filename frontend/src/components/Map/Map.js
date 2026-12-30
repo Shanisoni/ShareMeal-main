@@ -9,6 +9,7 @@ import {
   useMapEvents,
 } from 'react-leaflet';
 import { toast } from 'react-toastify';
+import Icon from '../Icon/Icon';
 import classes from './map.module.css';
 
 const INDIA = { center: [22, 79], zoom: 4 };
@@ -75,6 +76,7 @@ function LocationMarker({ readonly, location, onChange }) {
           className={classes.findLocation}
           onClick={() => map.locate()}
         >
+          <Icon name="locate" />
           Find My Location
         </button>
       )}

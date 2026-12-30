@@ -2,28 +2,31 @@
   z-index: 0;
   width: 100%;
   height: 22rem;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
 }
 
 .findLocation {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
   position: absolute;
   top: 0;
   left: 50%;
   z-index: 1000;
   padding: 0.5rem 1.1rem;
-  background: #1352c9;
+  background: var(--color-primary);
   border: none;
-  border-radius: 0 0 1rem 1rem;
-  color: white;
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  color: var(--color-on-accent);
   cursor: pointer;
-  font-size: 0.95rem;
-  font-weight: 600;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
   transform: translateX(-50%);
   white-space: nowrap;
 }
 
 .findLocation:hover {
-  background: #0f429f;
+  background: var(--color-primary-strong);
 }
 
 @media (max-width: 480px) {
