@@ -17,9 +17,9 @@
 .card {
   min-width: 0;
   padding: 1.5rem;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
 }
 
 .columns {
@@ -40,34 +40,19 @@
 }
 
 .hint {
-  color: var(--muted);
+  color: var(--color-text-muted);
   text-align: center;
 }
 
 .hint a {
-  color: var(--highlight);
-  font-weight: 600;
+  color: var(--color-highlight);
+  font-weight: var(--font-weight-semibold);
   text-decoration: underline;
 }
 
 .link {
-  color: var(--highlight);
+  color: var(--color-highlight);
   text-decoration: underline;
-}
-
-.facts {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 0.4rem 1.25rem;
-  margin-bottom: 1.25rem;
-}
-
-.facts dt {
-  color: var(--muted);
-}
-
-.facts dd {
-  overflow-wrap: anywhere;
 }
 
 @media (max-width: 860px) {
