@@ -1,21 +1,14 @@
 {
-  "name": "foodorderingapp",
-  "version": "1.0.0",
-  "description": "## 1. Demo And Installation",
-  "main": "index.js",
+  "name": "sharemeal",
+  "version": "1.1.0",
+  "private": true,
+  "description": "ShareMeal connects people who have surplus food with people who need it.",
   "scripts": {
-    "start": "cd backend && npm start",
-    "prebuild": "cd backend && npm install & cd frontend && npm install",
-    "build": "cd frontend && npm run build",
-    "postbuild": "mv -f frontend/build backend/src/public"
+    "build": "npm ci --prefix backend && npm ci --prefix frontend && npm run build --prefix frontend && node moveBuild.js",
+    "start": "npm start --prefix backend"
   },
-  "keywords": [],
-  "author": "",
   "license": "ISC",
   "engines": {
-    "node": ">=18 <19"
-  },
-  "dependencies": {
-    "dotenv": "^16.4.7"
+    "node": "22.x"
   }
 }
