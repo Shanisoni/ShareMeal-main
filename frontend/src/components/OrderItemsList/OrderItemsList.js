@@ -1,49 +1,42 @@
-import React from 'react';
 import { Link } from 'react-router-dom';
 import Price from '../Price/Price';
 import classes from './orderItemsList.module.css';
 
-
-
-
 export default function OrderItemsList({ order }) {
   return (
-    <table className={classes.table}>
-      <tbody>
-        <tr>
-          <td colSpan="5">
-          <h3 className={classes.op}>Order Items:</h3>
-    
-          </td>
-        </tr>
-        {order.items.map(item => (
-          <tr key={item.food.id}>
-            <td>
-              <Link to={`/food/${item.food.id}`}>
-                <img src={item.food.imageUrl} alt="Order item" />
-              </Link>
-            </td>
-            <td>{item.food.name}</td>
-            <td>
-              <Price price={item.food.price} />
-            </td>
-            <td>{item.quantity}</td>
-            <td>
-              <Price price={item.price} />
-            </td>
-          </tr>
-        ))}
-
-        <tr>
-          <td colSpan="3"></td>
-          <td>
-            <strong className='op'>Total :</strong>
-          </td>
-          <td>
-            <Price price={order.totalPrice} />
-          </td>
-        </tr>
-      </tbody>
-    </table>
+    <section>
+      <h2 className={classes.heading}>Order Items</h2>
+      <ul className={classes.list}>
+        {order.items.map((item, index) => {
+          // The food can be deleted later, the order keeps its own copy.
+          const name = item.food?.name ?? item.name ?? 'Food';
+          const imageUrl = item.food?.imageUrl ?? item.imageUrl;
+          return (
+            <li key={item.food?.id ?? index} className={classes.item}>
+              {imageUrl && <img src={imageUrl} alt="" />}
+              <span className={classes.name}>
+                {item.food ? (
+                  <Link to={`/food/${item.food.id}`}>{name}</Link>
+                ) : (
+                  name
+                )}
+                <small>
+                  {item.quantity} × <Price price={item.price / item.quantity} />
+                </small>
+              </span>
+              <strong>
+                <Price price={item.price} />
+              </strong>
+            </li>
+          );
+        })}
+      </ul>
+      <p className={classes.total}>
+        <span>Total</span>
+        <strong>
+          <Price price={order.totalPrice} />
+        </strong>
+      </p>
+    </section>
   );
 }
