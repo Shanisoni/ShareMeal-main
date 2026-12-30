@@ -1,48 +1,64 @@
-import { useState, createContext, useContext } from 'react';
-import * as userService from '../services/userService';
+import { createContext, useContext, useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
+import * as userService from '../services/userService';
+import { SESSION_ENDED } from '../interceptors/authInterceptor';
+import { errorMessage } from '../utils/errorMessage';
 
 const AuthContext = createContext(null);
 
+/** Runs an action, shows how it went, and returns true when it worked. */
+const withToast = async (action, success) => {
+  try {
+    await action();
+    toast.success(success);
+    return true;
+  } catch (error) {
+    toast.error(errorMessage(error));
+    return false;
+  }
+};
+
 export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(userService.getUser());
+  const [user, setUser] = useState(userService.getUser);
 
-  const login = async (email, password) => {
-    try {
-      const user = await userService.login(email, password);
-      setUser(user);
-      toast.success('Login Successful');
-    } catch (err) {
-      toast.error(err.response.data);
-    }
-  };
+  useEffect(() => {
+    const onSessionEnded = () => {
+      setUser(null);
+      toast.info('Please log in again');
+    };
+    window.addEventListener(SESSION_ENDED, onSessionEnded);
+    return () => window.removeEventListener(SESSION_ENDED, onSessionEnded);
+  }, []);
 
-  const register = async data => {
-    try {
-      const user = await userService.register(data);
-      setUser(user);
-      toast.success('Register Successful');
-    } catch (err) {
-      toast.error(err.response.data);
-    }
-  };
+  const login = (email, password) =>
+    withToast(
+      async () => setUser(await userService.login(email, password)),
+      'Login Successful'
+    );
+
+  const register = data =>
+    withToast(
+      async () => setUser(await userService.register(data)),
+      'Register Successful'
+    );
+
+  const updateProfile = data =>
+    withToast(
+      async () => setUser(await userService.updateProfile(data)),
+      'Profile Updated'
+    );
+
+  const changePassword = passwords =>
+    withToast(async () => {
+      await userService.changePassword(passwords);
+      userService.logout();
+      setUser(null);
+    }, 'Password changed, please log in again');
 
   const logout = () => {
     userService.logout();
     setUser(null);
     toast.success('Logout Successful');
-  };
-
-  const updateProfile = async user => {
-    const updatedUser = await userService.updateProfile(user);
-    toast.success('Profile Update Was Successful');
-    if (updatedUser) setUser(updatedUser);
-  };
-
-  const changePassword = async passwords => {
-    await userService.changePassword(passwords);
-    logout();
-    toast.success('Password Changed Successfully, Please Login Again!');
   };
 
   return (
