@@ -7,7 +7,7 @@ function AdminOnly({ children }) {
   return user.isAdmin ? (
     children
   ) : (
-    <NotFound message="This page is only for admins" />
+    <NotFound message="This page is only for admins" icon="password" />
   );
 }
 
