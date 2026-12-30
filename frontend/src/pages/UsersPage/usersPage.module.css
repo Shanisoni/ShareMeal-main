@@ -9,39 +9,37 @@
   align-items: center;
   gap: 0.75rem;
   padding: 0.9rem 1rem;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 10px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
 }
 
 .person {
   display: grid;
   flex: 1;
   min-width: 0;
-  color: var(--muted);
+  color: var(--color-text-muted);
   overflow-wrap: anywhere;
 }
 
 .person strong {
-  color: var(--text);
-}
-
-.badge {
-  margin-left: 0.5rem;
-  padding: 0.05rem 0.6rem;
-  background: var(--surface-strong);
-  border-radius: 1rem;
-  color: var(--highlight);
-  font-size: 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.5rem;
+  color: var(--color-text);
 }
 
 .action {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
   padding: 0.55rem 0.4rem;
   background: none;
   border: none;
-  color: var(--highlight);
+  color: var(--color-highlight);
   cursor: pointer;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
 }
 
 .action:hover {
