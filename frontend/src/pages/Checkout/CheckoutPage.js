@@ -1,75 +1,86 @@
-import React, { useState } from 'react';
-import { useCart } from '../../hooks/useCart';
-import { useAuth } from '../../hooks/useAuth';
-import { useNavigate } from 'react-router-dom';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { Navigate, useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
-import { createOrder } from '../../services/orderService';
-import classes from './checkoutPage.module.css';
-import Title from '../../components/Title/Title';
-import Input from '../../components/Input/Input';
 import Button from '../../components/Button/Button';
-import OrderItemsList from '../../components/OrderItemsList/OrderItemsList';
+import Input from '../../components/Input/Input';
 import Map from '../../components/Map/Map';
+import OrderItemsList from '../../components/OrderItemsList/OrderItemsList';
+import Title from '../../components/Title/Title';
+import { useAuth } from '../../hooks/useAuth';
+import { useCart } from '../../hooks/useCart';
+import { createOrder } from '../../services/orderService';
+import page from '../../styles/page.module.css';
+import { errorMessage } from '../../utils/errorMessage';
 
-export default function CheckoutPage() {  
+export default function CheckoutPage() {
   const { cart } = useCart();
   const { user } = useAuth();
   const navigate = useNavigate();
-  const [order, setOrder] = useState({ ...cart });
-
+  const [location, setLocation] = useState();
   const {
     register,
-    formState: { errors },
+    formState: { errors, isSubmitting },
     handleSubmit,
-  } = useForm();
+  } = useForm({ defaultValues: { name: user.name, address: user.address } });
 
-  const submit = async (data) => {
-    if (!order.addressLatLng) {
+  if (cart.items.length === 0) return <Navigate to="/cart" replace />;
+
+  const submit = async ({ name, address }) => {
+    if (!location) {
       toast.warning('Please select your location on the map');
       return;
     }
 
-    await createOrder({ ...order, name: data.name, address: data.address });
-    navigate('/payment');
+    try {
+      await createOrder({
+        name,
+        address,
+        addressLatLng: { lat: location.lat, lng: location.lng },
+        items: cart.items.map(({ food, quantity }) => ({
+          food: food.id,
+          quantity,
+        })),
+      });
+      navigate('/payment');
+    } catch (error) {
+      toast.error(errorMessage(error));
+    }
   };
 
   return (
-    <div className={classes.wrapper}>
-      <form onSubmit={handleSubmit(submit)} className={classes.container}>
-        <div className={classes.card}>
-        <Title title="Checkout" fontSize="2rem" className={classes.checkoutTitle} />
-          <div className={classes.inputs}>
-            <Input
-              defaultValue={user.name}
-              label="Full Name"
-              {...register('name')}
-              error={errors.name}
-            />
-            <Input
-              defaultValue={user.address}
-              label="Delivery Address"
-              {...register('address')}
-              error={errors.address}
-            />
-          </div>
-          <OrderItemsList order={order} />
-        </div>
-
-        <div className={classes.card}>
-          <Title title="Choose Your Location" fontSize="2rem" />
-          <Map
-            location={order.addressLatLng}
-            onChange={(latlng) => {
-              setOrder({ ...order, addressLatLng: latlng });
-            }}
+    <form
+      onSubmit={handleSubmit(submit)}
+      className={`${page.page} ${page.stack}`}
+      noValidate
+    >
+      <Title title="Checkout" />
+      <div className={page.columns}>
+        <div className={`${page.card} ${page.form}`}>
+          <Input
+            label="Full Name"
+            autoComplete="name"
+            {...register('name', { required: true })}
+            error={errors.name}
           />
+          <Input
+            label="Delivery Address"
+            autoComplete="street-address"
+            {...register('address', { required: true, minLength: 5 })}
+            error={errors.address}
+          />
+          <OrderItemsList order={cart} />
         </div>
-
-        <div className={classes.buttonContainer}>
-          <Button type="submit" text="Proceed to Payment" className={classes.paymentButton} />
+        <div className={page.card}>
+          <Title title="Choose Your Location" as="h2" />
+          <Map location={location} onChange={setLocation} />
         </div>
-      </form>
-    </div>
+      </div>
+      <Button
+        type="submit"
+        text={isSubmitting ? 'Please wait...' : 'Continue'}
+        disabled={isSubmitting}
+      />
+    </form>
   );
 }
