@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { BiSearchAlt } from 'react-icons/bi';
 import { useNavigate, useParams } from 'react-router-dom';
+import Icon from '../Icon/Icon';
 import classes from './search.module.css';
 
 export default function Search({
@@ -32,7 +32,7 @@ export default function Search({
         value={term}
       />
       <button type="submit" aria-label="Search">
-        <BiSearchAlt size={26} aria-hidden="true" />
+        <Icon name="search" size="lg" />
       </button>
     </form>
   );

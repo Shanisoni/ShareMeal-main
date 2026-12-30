@@ -10,16 +10,16 @@
   min-width: 0;
   height: 3.1rem;
   padding: 0 1.4rem;
-  background: #0a0e29;
-  border: 1px solid rgba(255, 255, 255, 0.38);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
   border-right: none;
-  border-radius: 50px 0 0 50px;
-  color: var(--text);
-  font-size: max(16px, 0.95rem);
+  border-radius: var(--radius-full) 0 0 var(--radius-full);
+  color: var(--color-text);
+  font-size: var(--font-size-field);
 }
 
 .container input::placeholder {
-  color: #a5a9c6;
+  color: var(--color-text-hint);
 }
 
 .container button {
@@ -27,10 +27,10 @@
   place-items: center;
   width: 4.5rem;
   height: 3.1rem;
-  background: linear-gradient(135deg, var(--primary), #530353);
+  background: var(--color-primary);
   border: none;
-  border-radius: 0 50px 50px 0;
-  color: white;
+  border-radius: 0 var(--radius-full) var(--radius-full) 0;
+  color: var(--color-on-accent);
   cursor: pointer;
 }
 
