@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import DateTime from '../../components/DateTime/DateTime';
 import Loading from '../../components/Loading/Loading';
 import NotFound from '../../components/NotFound/NotFound';
+import Pagination, { usePage } from '../../components/Pagination/Pagination';
 import Price from '../../components/Price/Price';
 import Title from '../../components/Title/Title';
 import { STATUS_LABELS } from '../../constants/orderStatus';
@@ -15,12 +16,15 @@ const label = status => STATUS_LABELS[status] ?? status;
 
 export default function OrdersPage() {
   const { filter } = useParams();
+  const pageNumber = usePage();
   const { data: statuses } = useLoad(getAllStatus);
   const {
-    data: orders,
+    data,
     error,
     retry,
-  } = useLoad(useCallback(() => getAll(filter), [filter]));
+  } = useLoad(
+    useCallback(() => getAll(filter, pageNumber), [filter, pageNumber])
+  );
 
   return (
     <div className={`${page.page} ${page.medium}`}>
@@ -43,9 +47,9 @@ export default function OrdersPage() {
         </nav>
       )}
 
-      {!orders ? (
+      {!data ? (
         <Loading error={error} onRetry={retry} />
-      ) : orders.length === 0 ? (
+      ) : data.items.length === 0 ? (
         <NotFound
           message="No orders here"
           linkRoute={filter ? '/orders' : '/homepage'}
@@ -53,7 +57,7 @@ export default function OrdersPage() {
         />
       ) : (
         <ul className={classes.list}>
-          {orders.map(order => (
+          {data.items.map(order => (
             <li key={order.id} className={page.card}>
               <div className={classes.row}>
                 <DateTime date={order.createdAt} />
@@ -81,6 +85,7 @@ export default function OrdersPage() {
           ))}
         </ul>
       )}
+      {data && <Pagination {...data} />}
     </div>
   );
 }

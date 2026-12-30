@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { Fragment, useCallback } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import DateTime from '../../components/DateTime/DateTime';
 import Loading from '../../components/Loading/Loading';
@@ -31,6 +31,15 @@ export default function OrderTrackPage() {
   }
   if (!order) return <Loading error={error} onRetry={retry} />;
 
+  // One donor can have listed several of the foods.
+  const donors = order.items
+    .map(({ donor }) => donor)
+    .filter(
+      (donor, index, all) =>
+        donor?.email &&
+        all.findIndex(other => other?.email === donor.email) === index
+    );
+
   return (
     <div className={`${page.page} ${page.stack}`}>
       <Title title="Order Details" />
@@ -49,6 +58,17 @@ export default function OrderTrackPage() {
             <dd>{order.address}</dd>
             <dt>Status</dt>
             <dd>{STATUS_LABELS[order.status] ?? order.status}</dd>
+            {donors.map(donor => (
+              <Fragment key={donor.email}>
+                <dt>Donor</dt>
+                <dd>
+                  {donor.name},{' '}
+                  <a className={page.link} href={`mailto:${donor.email}`}>
+                    {donor.email}
+                  </a>
+                </dd>
+              </Fragment>
+            ))}
             {order.paymentId && (
               <>
                 <dt>Payment</dt>
