@@ -5,6 +5,7 @@ const FoodSchema = new Schema(
     name: { type: String, required: true, trim: true },
     price: { type: Number, required: true, min: 0 }, // USD, 0 means free
     quantity: { type: Number, min: 0 }, // kg
+    portions: { type: Number, default: 20, min: 0 }, // how many are left
     tags: { type: [String], default: [] }, // city
     favorite: { type: Boolean, default: false },
     stars: { type: Number, default: 3, min: 1, max: 5 },

@@ -12,6 +12,7 @@ const LatLngSchema = new Schema(
 const OrderItemSchema = new Schema(
   {
     food: { type: Types.ObjectId, required: true, ref: 'food' },
+    donor: { type: Types.ObjectId, ref: 'user' }, // who listed the food
     // Copied from the food, so an old order still reads well after the food
     // is edited or deleted.
     name: { type: String },
@@ -42,5 +43,6 @@ const OrderSchema = new Schema(
 );
 
 OrderSchema.index({ user: 1, createdAt: -1 });
+OrderSchema.index({ 'items.donor': 1, createdAt: -1 });
 
 export const OrderModel = model('order', OrderSchema);
