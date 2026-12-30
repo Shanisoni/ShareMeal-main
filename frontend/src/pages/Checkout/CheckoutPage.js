@@ -70,6 +70,10 @@ export default function CheckoutPage() {
             error={errors.address}
           />
           <OrderItemsList order={cart} />
+          <p className={page.hint}>
+            The donor will see your name, address and email to arrange the
+            pickup.
+          </p>
         </div>
         <div className={page.card}>
           <Title title="Choose Your Location" as="h2" />

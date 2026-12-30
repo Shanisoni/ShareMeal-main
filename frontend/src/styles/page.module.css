@@ -50,6 +50,11 @@
   text-decoration: underline;
 }
 
+.link {
+  color: var(--highlight);
+  text-decoration: underline;
+}
+
 .facts {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
