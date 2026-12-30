@@ -2,7 +2,7 @@
   position: sticky;
   top: 0;
   z-index: 1100; /* above the map */
-  background: var(--header);
+  background: var(--color-header);
 }
 
 .container {
@@ -19,8 +19,8 @@
   display: flex;
   align-items: center;
   gap: 0.4rem;
-  font-size: 1.45rem;
-  font-weight: 700;
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
 }
 
 .menu {
@@ -35,16 +35,19 @@
 }
 
 .menu > a {
-  padding: 0.4rem 0.85rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.8rem;
   border: 1.5px solid transparent;
-  border-radius: 28px;
-  font-weight: 600;
+  border-radius: var(--radius-full);
+  font-weight: var(--font-weight-semibold);
 }
 
 .menu > a:hover,
 .menu > a.active {
-  border-color: #ffd700;
-  color: #ffd700;
+  border-color: var(--color-highlight-strong);
+  color: var(--color-highlight-strong);
 }
 
 .account {
@@ -55,7 +58,13 @@
 }
 
 .username {
-  max-width: 10rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.username span {
+  max-width: 9rem;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -66,30 +75,32 @@
 }
 
 .accountButton {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
   padding: 0.45rem 1.2rem;
-  background: var(--highlight);
+  background: var(--color-highlight);
   border: none;
-  border-radius: 8px;
-  color: #111736;
+  border-radius: var(--radius-md);
+  color: var(--color-on-highlight);
   cursor: pointer;
-  font-weight: 700;
+  font-weight: var(--font-weight-bold);
 }
 
 .accountButton:hover {
-  background: #ffd700;
+  background: var(--color-highlight-strong);
 }
 
 .cart {
   position: relative;
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
-  font-size: 1.35rem;
+  width: var(--size-touch);
+  height: var(--size-touch);
 }
 
 .cart:hover {
-  color: #ffd700;
+  color: var(--color-highlight-strong);
 }
 
 .cart span {
@@ -98,30 +109,28 @@
   right: 0;
   min-width: 1.25rem;
   padding: 0 0.3rem;
-  background: var(--action);
-  border-radius: 1rem;
-  color: white;
-  font-size: 0.75rem;
-  font-weight: 700;
+  background: var(--color-action);
+  border-radius: var(--radius-full);
+  color: var(--color-on-accent);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
   line-height: 1.25rem;
   text-align: center;
 }
 
 .hamburger {
   display: none;
-  width: 44px;
-  height: 44px;
+  width: var(--size-touch);
+  height: var(--size-touch);
   background: none;
   border: none;
-  color: white;
+  color: var(--color-text);
   cursor: pointer;
-  font-size: 1.5rem;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1180px) {
   .logo {
     margin-right: auto;
-    font-size: 1.3rem;
   }
 
   .logo img {
@@ -135,7 +144,8 @@
   }
 
   .hamburger {
-    display: block;
+    display: grid;
+    place-items: center;
   }
 
   .menu {
@@ -147,8 +157,8 @@
     flex-direction: column;
     gap: 0.4rem;
     padding: 1.25rem;
-    background: #0a0e1a;
-    border-bottom: 1px solid var(--border);
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
   }
 
   .menu.open {

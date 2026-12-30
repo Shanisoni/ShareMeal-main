@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import { FaShoppingCart } from 'react-icons/fa';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 import { useCart } from '../../hooks/useCart';
+import Icon from '../Icon/Icon';
 import classes from './header.module.css';
 
 export default function Header() {
@@ -21,11 +21,11 @@ export default function Header() {
   };
 
   const pages = [
-    ['/', 'Home'],
-    ['/homepage', 'Foods'],
-    ['/about', 'About'],
-    ['/contact', 'Contact'],
-    ...(user ? [['/dashboard', 'Dashboard']] : []),
+    ['/', 'Home', 'home'],
+    ['/homepage', 'Foods', 'food'],
+    ['/about', 'About', 'about'],
+    ['/contact', 'Contact', 'contact'],
+    ...(user ? [['/dashboard', 'Dashboard', 'dashboard']] : []),
   ];
 
   return (
@@ -40,13 +40,14 @@ export default function Header() {
           id="main-menu"
           className={`${classes.menu} ${menuOpen ? classes.open : ''}`}
         >
-          {pages.map(([route, name]) => (
+          {pages.map(([route, name, icon]) => (
             <NavLink
               key={route}
               to={route}
               end
               className={({ isActive }) => (isActive ? classes.active : '')}
             >
+              <Icon name={icon} />
               {name}
             </NavLink>
           ))}
@@ -54,14 +55,20 @@ export default function Header() {
             {user ? (
               <>
                 <Link to="/profile" className={classes.username}>
-                  {user.name}
+                  <Icon name="user" />
+                  <span>{user.name}</span>
                 </Link>
-                <button className={classes.accountButton} onClick={handleLogout}>
+                <button
+                  className={classes.accountButton}
+                  onClick={handleLogout}
+                >
+                  <Icon name="logout" />
                   Logout
                 </button>
               </>
             ) : (
               <Link to="/login" className={classes.accountButton}>
+                <Icon name="login" />
                 Login
               </Link>
             )}
@@ -73,7 +80,7 @@ export default function Header() {
           className={classes.cart}
           aria-label={`Cart, ${cart.totalCount} items`}
         >
-          <FaShoppingCart aria-hidden="true" />
+          <Icon name="cart" size="lg" />
           {cart.totalCount > 0 && <span>{cart.totalCount}</span>}
         </Link>
 
@@ -84,7 +91,7 @@ export default function Header() {
           aria-expanded={menuOpen}
           aria-controls="main-menu"
         >
-          {menuOpen ? '✕' : '☰'}
+          <Icon name={menuOpen ? 'close' : 'menu'} size="lg" />
         </button>
       </div>
     </header>
