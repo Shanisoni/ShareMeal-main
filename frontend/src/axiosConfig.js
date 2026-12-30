@@ -1,14 +1,8 @@
-// This file configures Axios to use a base URL depending on the environment.
-// It sets the base URL to 'http://localhost:5000' in development mode
-// and to the root path '/' in production mode.
-// It is used to make HTTP requests to the backend server.
-// Importing axios library to configure HTTP requests
-// Importing axios library to configure HTTP requests
-// Importing axios library to configure HTTP requests
 import axios from 'axios';
 
+// In production the backend serves this website, so both share one address.
 axios.defaults.baseURL =
+  process.env.NODE_ENV === 'production' ? '' : 'http://localhost:5000';
 
-  process.env.NODE_ENV !== 'production' ? 'http://localhost:5000' : '/';
-
-  // 
+// A free server can need about a minute to wake up.
+axios.defaults.timeout = 90_000;
