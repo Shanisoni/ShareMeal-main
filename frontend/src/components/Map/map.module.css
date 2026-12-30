@@ -1,70 +1,33 @@
-.container {
-  position: relative;
-  width: 100%;
-  max-width: 35rem;
-  height: 22rem;
-  text-align: center;
-}
-
 .map {
-  width: 100% !important;
-  height: 100% !important;
+  z-index: 0;
+  width: 100%;
+  height: 22rem;
   border-radius: 10px;
-  margin-left: 190px;
 }
 
-/* 🛠️ Button Styling */
-.find_location {
+.findLocation {
   position: absolute;
-  left: 50%;
-  /* transform: translateX(0%); */
-  width: 10rem;
-  min-height: 2.5rem;
-  font-size: 1rem;
   top: 0;
-  margin-left: -100px;
+  left: 50%;
   z-index: 1000;
-  background-color: rgb(19, 82, 201);
-  cursor: pointer;
-  border-radius: 0 0 1rem 1rem;
+  padding: 0.5rem 1.1rem;
+  background: #1352c9;
   border: none;
-  border-top: 1px solid lightgrey;
-  /* transition: background-color 10.3s ease; Keeps a smooth effect when changing color dynamically */
+  border-radius: 0 0 1rem 1rem;
+  color: white;
+  cursor: pointer;
+  font-size: 0.95rem;
+  font-weight: 600;
+  transform: translateX(-50%);
+  white-space: nowrap;
 }
 
-/* 📱 Mobile Responsive */
-@media (max-width: 768px) {
-  .container {
-    width: 95%;
-    height: 18rem;
-  }
-
-  .map {
-    height: 16rem;
-    margin-left: 0; /* Remove unnecessary left margin */
-  }
-
-  .find_location {
-    width: 80%;
-    font-size: 0.9rem;
-    min-height: 2rem;
-    margin-left: -30px;
-  }
+.findLocation:hover {
+  background: #0f429f;
 }
 
 @media (max-width: 480px) {
-  .container {
-    height: 15rem;
-  }
-
   .map {
-    height: 14rem;
-  }
-
-  .find_location {
-    width: 90%;
-    font-size: 0.85rem;
-    min-height: 1.8rem;
-    margin-left: -50px;
+    height: 17rem;
   }
 }

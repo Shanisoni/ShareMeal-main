@@ -1,97 +1,94 @@
-import React, { useState, useEffect } from "react";
-import classes from "./map.module.css";
-import "leaflet/dist/leaflet.css";
+import { useEffect } from 'react';
+import * as L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
 import {
   MapContainer,
-  TileLayer,
   Marker,
   Popup,
+  TileLayer,
   useMapEvents,
-} from "react-leaflet";
-import { toast } from "react-toastify";
-import * as L from "leaflet";
+} from 'react-leaflet';
+import { toast } from 'react-toastify';
+import classes from './map.module.css';
+
+const INDIA = { center: [22, 79], zoom: 4 };
+const CLOSE_ZOOM = 13;
+
+const markerIcon = new L.Icon({
+  iconUrl: '/marker-icon-2x.png',
+  iconSize: [25, 41],
+  iconAnchor: [12.5, 41],
+  popupAnchor: [0, -41],
+});
 
 export default function Map({ readonly, location, onChange }) {
   return (
-    <div className={classes.container}>
-      <MapContainer
-        className={classes.map}
-        center={[0, 0]}
-        zoom={1}
-        dragging={!readonly}
-        touchZoom={!readonly}
-        doubleClickZoom={!readonly}
-        scrollWheelZoom={!readonly}
-        boxZoom={!readonly}
-        keyboard={!readonly}
-        attributionControl={false}
-      >
-        <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
-        <FindButtonAndMarker
-          readonly={readonly}
-          location={location}
-          onChange={onChange}
-        />
-      </MapContainer>
-    </div>
+    <MapContainer
+      className={classes.map}
+      center={location ?? INDIA.center}
+      zoom={location ? CLOSE_ZOOM : INDIA.zoom}
+      scrollWheelZoom={!readonly}
+    >
+      <TileLayer
+        url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+      />
+      <LocationMarker
+        readonly={readonly}
+        location={location}
+        onChange={onChange}
+      />
+    </MapContainer>
   );
 }
 
-function FindButtonAndMarker({ readonly, location, onChange }) {
-  const [position, setPosition] = useState(location);
-
+function LocationMarker({ readonly, location, onChange }) {
   const map = useMapEvents({
-    click(e) {
-      !readonly && setPosition(e.latlng);
+    click({ latlng }) {
+      if (!readonly) onChange(latlng);
     },
-    locationfound(e) {
-      setPosition(e.latlng);
-      map.flyTo(e.latlng, 13);
+    locationfound({ latlng }) {
+      onChange(latlng);
+      map.flyTo(latlng, CLOSE_ZOOM);
     },
-    locationerror(e) {
-      toast.error(e.message);
+    locationerror() {
+      toast.error('Your location was not found. Tap the map instead');
     },
   });
+
+  // Without this, a click on the button would also place the marker below it.
+  const ignoreMapClicks = element =>
+    element && L.DomEvent.disableClickPropagation(element);
 
   useEffect(() => {
-    if (readonly) {
-      map.setView(position, 13);
-      return;
-    }
-    if (position) onChange(position);
-  }, [position, map, onChange, readonly]);
-
-  const markerIcon = new L.Icon({
-    iconUrl: "/marker-icon-2x.png",
-    iconSize: [25, 41],
-    iconAnchor: [12.5, 41],
-    popupAnchor: [0, -41],
-  });
+    // The map measures itself before the page layout is ready.
+    const timer = setTimeout(() => map.invalidateSize(), 200);
+    return () => clearTimeout(timer);
+  }, [map]);
 
   return (
     <>
       {!readonly && (
         <button
           type="button"
-          className={classes.find_location}
+          ref={ignoreMapClicks}
+          className={classes.findLocation}
           onClick={() => map.locate()}
         >
           Find My Location
         </button>
       )}
 
-      {position && (
+      {location && (
         <Marker
-          eventHandlers={{
-            dragend: (e) => {
-              setPosition(e.target.getLatLng());
-            },
-          }}
-          position={position}
-          draggable={!readonly}
+          position={location}
           icon={markerIcon}
+          draggable={!readonly}
+          eventHandlers={{
+            dragend: event => onChange(event.target.getLatLng()),
+          }}
         >
-          <Popup>Shipping Location</Popup>
+          <Popup>Delivery location</Popup>
         </Marker>
       )}
     </>
