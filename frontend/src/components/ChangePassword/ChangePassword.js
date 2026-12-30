@@ -1,60 +1,53 @@
-import React from 'react';
 import { useForm } from 'react-hook-form';
-import Title from '../Title/Title';
-import Input from '../Input/Input';
-import Button from '../Button/Button';
 import { useAuth } from '../../hooks/useAuth';
+import page from '../../styles/page.module.css';
+import Button from '../Button/Button';
+import Input from '../Input/Input';
+import Title from '../Title/Title';
 
 export default function ChangePassword() {
+  const { changePassword } = useAuth();
   const {
     handleSubmit,
     register,
     getValues,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm();
 
-  const { changePassword } = useAuth();
-  const submit = passwords => {
-    changePassword(passwords);
-  };
-
   return (
-    <div>
-      <Title title="Change Password" />
-      <form onSubmit={handleSubmit(submit)}>
+    <div className={page.card}>
+      <Title title="Change Password" as="h2" />
+      <form
+        className={page.form}
+        onSubmit={handleSubmit(changePassword)}
+        noValidate
+      >
         <Input
           type="password"
           label="Current Password"
-          {...register('currentPassword', {
-            required: true,
-          })}
+          autoComplete="current-password"
+          {...register('currentPassword', { required: true })}
           error={errors.currentPassword}
         />
-
         <Input
           type="password"
-          label="New Password"
-          {...register('newPassword', {
-            required: true,
-            minLength: 5,
-          })}
+          label="New Password (8 or more characters)"
+          autoComplete="new-password"
+          {...register('newPassword', { required: true, minLength: 8 })}
           error={errors.newPassword}
         />
-
         <Input
           type="password"
           label="Confirm Password"
+          autoComplete="new-password"
           {...register('confirmNewPassword', {
             required: true,
             validate: value =>
-              value !== getValues('newPassword')
-                ? 'Passwords Do No Match'
-                : true,
+              value === getValues('newPassword') || 'Passwords do not match',
           })}
           error={errors.confirmNewPassword}
         />
-
-        <Button type="submit" text="Change" />
+        <Button type="submit" text="Change" disabled={isSubmitting} />
       </form>
     </div>
   );
