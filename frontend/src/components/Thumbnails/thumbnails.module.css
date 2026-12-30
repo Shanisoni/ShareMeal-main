@@ -12,14 +12,16 @@
   flex-direction: column;
   height: 100%;
   overflow: hidden;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  transition: transform 0.25s ease, border-color 0.25s ease;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  transition:
+    transform 0.25s ease,
+    border-color 0.25s ease;
 }
 
 .card:hover {
-  border-color: var(--highlight);
+  border-color: var(--color-highlight);
   transform: translateY(-4px);
 }
 
@@ -34,11 +36,11 @@
   position: absolute;
   top: 0.75rem;
   right: 0.75rem;
-  box-sizing: content-box;
+  display: grid;
   padding: 0.5rem;
-  background: rgba(0, 0, 0, 0.6);
-  border-radius: 50%;
-  color: #ff6b6b;
+  background: var(--color-overlay);
+  border-radius: var(--radius-full);
+  color: var(--color-danger);
 }
 
 .content {
@@ -49,22 +51,16 @@
 }
 
 .name {
-  font-size: 1.15rem;
+  font-size: var(--font-size-lg);
   overflow-wrap: anywhere;
 }
 
 .place {
-  color: var(--muted);
+  display: flex;
+  gap: 0.4rem;
+  align-items: baseline;
+  color: var(--color-text-muted);
   overflow-wrap: anywhere;
-}
-
-.expiry {
-  padding: 0.15rem 0.7rem;
-  background: rgba(253, 182, 42, 0.16);
-  border-radius: 1rem;
-  color: var(--highlight);
-  font-size: 0.85rem;
-  font-weight: 600;
 }
 
 .price {
@@ -72,13 +68,13 @@
   align-items: baseline;
   justify-content: space-between;
   width: 100%;
-  color: var(--good);
-  font-size: 1.2rem;
-  font-weight: 700;
+  color: var(--color-success);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
 }
 
 .price small {
-  color: var(--muted);
-  font-size: 0.9rem;
-  font-weight: 400;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-normal);
 }

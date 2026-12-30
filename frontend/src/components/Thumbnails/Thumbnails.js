@@ -1,8 +1,8 @@
-import { FaHeart } from 'react-icons/fa';
-import { FaLocationDot } from 'react-icons/fa6';
 import { Link } from 'react-router-dom';
 import { expiryText } from '../../utils/expiryText';
 import { portionsText } from '../../utils/portionsText';
+import Badge from '../Badge/Badge';
+import Icon from '../Icon/Icon';
 import Price from '../Price/Price';
 import classes from './thumbnails.module.css';
 
@@ -19,20 +19,24 @@ export default function Thumbnails({ foods }) {
               loading="lazy"
             />
             {food.favorite && (
-              <FaHeart className={classes.favorite} aria-label="Favorite" />
+              <span className={classes.favorite}>
+                <Icon name="favorite" size="md" filled label="Favorite" />
+              </span>
             )}
             <div className={classes.content}>
               <h2 className={classes.name}>{food.name}</h2>
               <p className={classes.place}>
-                <FaLocationDot aria-hidden="true" />{' '}
+                <Icon name="address" />
                 {[...food.origins, ...food.tags].join(', ')}
               </p>
-              <p className={classes.expiry}>
+              <Badge icon="time" tone="warning">
                 Best within {expiryText(food.cookTime)}
-              </p>
+              </Badge>
               <p className={classes.price}>
                 <Price price={food.price} />
-                <small>{portionsText(food.portions)}</small>
+                <small>
+                  <Icon name="portions" /> {portionsText(food.portions)}
+                </small>
               </p>
             </div>
           </Link>
