@@ -1,25 +1,32 @@
+.field {
+  position: relative;
+}
+
 .input {
   width: 100%;
   padding: 0.7rem 0.9rem;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1.5px solid rgba(255, 255, 255, 0.38);
-  border-radius: 10px;
-  color: var(--text);
-  /* Below 16px an iPhone zooms the page in when the field is tapped. */
-  font-size: max(16px, 0.95rem);
+  background: var(--color-field);
+  border: 1.5px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  font-size: var(--font-size-field);
 }
 
 .input::placeholder {
-  color: #a5a9c6;
+  color: var(--color-text-hint);
 }
 
 .input:focus {
-  border-color: var(--highlight);
+  border-color: var(--color-highlight);
   outline: none;
 }
 
 .input[aria-invalid='true'] {
-  border-color: var(--danger);
+  border-color: var(--color-danger);
+}
+
+.field:has(.toggle) .input {
+  padding-right: calc(var(--size-touch) + 0.25rem);
 }
 
 textarea.input {
@@ -30,5 +37,24 @@ textarea.input {
 .checkbox {
   width: 1.4rem;
   height: 1.4rem;
-  accent-color: var(--highlight);
+  accent-color: var(--color-highlight);
+}
+
+.toggle {
+  position: absolute;
+  top: 50%;
+  right: 0.15rem;
+  display: grid;
+  place-items: center;
+  width: var(--size-touch);
+  height: var(--size-touch);
+  background: none;
+  border: none;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+
+.toggle:hover {
+  color: var(--color-highlight);
 }
