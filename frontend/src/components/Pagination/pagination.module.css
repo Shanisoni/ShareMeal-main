@@ -1,0 +1,22 @@
+.container {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 2rem;
+  color: var(--muted);
+}
+
+.container a {
+  padding: 0.6rem 1.3rem;
+  border: 1px solid rgba(255, 255, 255, 0.38);
+  border-radius: 10rem;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.container a:hover {
+  border-color: var(--highlight);
+  color: var(--highlight);
+}
