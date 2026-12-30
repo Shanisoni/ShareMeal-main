@@ -1,17 +1,21 @@
-import React from 'react';
-import { useLoading } from '../../hooks/useLoading';
+import Button from '../Button/Button';
 import classes from './loading.module.css';
 
-export default function Loading() {
-  const { isLoading } = useLoading();
-  if (!isLoading) return;
+/** Shown while a page loads, or when loading failed. */
+export default function Loading({ error, onRetry }) {
+  if (error) {
+    return (
+      <div className={classes.container} role="alert">
+        <p>{error}</p>
+        <Button text="Try again" onClick={onRetry} />
+      </div>
+    );
+  }
 
   return (
-    <div className={classes.container}>
-      <div className={classes.items}>
-        <img src="/loading.svg" alt="Loading!" color='blue'/>
-        <h1>Loading...</h1>
-      </div>
+    <div className={classes.container} role="status">
+      <span className={classes.spinner} />
+      <p>Loading...</p>
     </div>
   );
 }
