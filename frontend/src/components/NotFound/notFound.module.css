@@ -1,26 +1,22 @@
 .container {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  font-size: 1.5rem;
-  font-weight: 100;
-  height: 15rem;
-  color: #dbd6d6; /* Change this to your desired color */
+  display: grid;
+  gap: 1.5rem;
+  justify-items: center;
+  padding: 4rem 1.25rem;
+  color: var(--text);
+  font-size: 1.4rem;
+  text-align: center;
 }
 
 .container a {
-  font-size: 1rem;
-  background-color: #e72929;
-  color: white !important;
+  padding: 0.7rem 1.4rem;
+  background: var(--action);
   border-radius: 10rem;
-  padding: 0.7rem 1rem;
-  margin: 1rem;
-  margin-top: 50px;
-  opacity: 0.8;
+  color: white;
+  font-size: 1rem;
+  font-weight: 600;
 }
 
 .container a:hover {
-  opacity: 1;
-  cursor: pointer;
+  background: var(--action-strong);
 }
