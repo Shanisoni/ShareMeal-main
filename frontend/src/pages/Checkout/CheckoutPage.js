@@ -59,12 +59,14 @@ export default function CheckoutPage() {
         <div className={`${page.card} ${page.form}`}>
           <Input
             label="Full Name"
+            icon="user"
             autoComplete="name"
             {...register('name', { required: true })}
             error={errors.name}
           />
           <Input
             label="Delivery Address"
+            icon="address"
             autoComplete="street-address"
             {...register('address', { required: true, minLength: 5 })}
             error={errors.address}
@@ -82,6 +84,7 @@ export default function CheckoutPage() {
       </div>
       <Button
         type="submit"
+        icon="continue"
         text={isSubmitting ? 'Please wait...' : 'Continue'}
         disabled={isSubmitting}
       />
