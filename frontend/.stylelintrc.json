@@ -1,0 +1,29 @@
+{
+  "rules": {
+    "color-no-hex": [true, { "message": "Use a color from tokens.css" }],
+    "color-named": ["never", { "message": "Use a color from tokens.css" }],
+    "function-disallowed-list": [
+      ["rgb", "rgba", "hsl", "hsla"],
+      { "message": "Use a color from tokens.css" }
+    ],
+    "declaration-property-value-allowed-list": [
+      {
+        "font-size": ["/^var\\(--font-size-/"],
+        "font-weight": ["/^var\\(--font-weight-/"],
+        "border-radius": ["/^(0|var\\(--radius-[a-z]+\\)| )+$/"],
+        "box-shadow": ["none", "/^var\\(--shadow-/"]
+      },
+      { "message": "Use a value from tokens.css" }
+    ]
+  },
+  "overrides": [
+    {
+      "files": ["src/styles/tokens.css"],
+      "rules": {
+        "color-no-hex": null,
+        "color-named": null,
+        "function-disallowed-list": null
+      }
+    }
+  ]
+}
