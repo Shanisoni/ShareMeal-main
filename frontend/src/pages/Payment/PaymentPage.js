@@ -1,49 +1,104 @@
-import React, { useState, useEffect } from 'react';
-import classes from './paymentPage.module.css';
-import { getNewOrderForCurrentUser } from '../../services/orderService';
-import Title from '../../components/Title/Title';
-import OrderItemsList from '../../components/OrderItemsList/OrderItemsList';
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { toast } from 'react-toastify';
+import Button from '../../components/Button/Button';
+import Loading from '../../components/Loading/Loading';
 import Map from '../../components/Map/Map';
+import NotFound from '../../components/NotFound/NotFound';
+import OrderItemsList from '../../components/OrderItemsList/OrderItemsList';
 import PaypalButtons from '../../components/PaypalButtons/PaypalButtons';
+import Title from '../../components/Title/Title';
+import { useCart } from '../../hooks/useCart';
+import { useLoad } from '../../hooks/useLoad';
+import {
+  confirmFreeOrder,
+  getNewOrderForCurrentUser,
+  getPaymentConfig,
+} from '../../services/orderService';
+import page from '../../styles/page.module.css';
+import { errorMessage } from '../../utils/errorMessage';
+
+const loadPayment = async () => {
+  const [order, config] = await Promise.all([
+    getNewOrderForCurrentUser(),
+    getPaymentConfig(),
+  ]);
+  return { order, config };
+};
 
 export default function PaymentPage() {
-  const [order, setOrder] = useState();
+  const { data, error, notFound, retry } = useLoad(loadPayment);
 
-  useEffect(() => {
-    getNewOrderForCurrentUser().then(data => setOrder(data));
-  }, []);
+  if (notFound) {
+    return (
+      <NotFound
+        message="There is no order to finish"
+        linkRoute="/cart"
+        linkText="Go To Cart"
+      />
+    );
+  }
+  if (!data) return <Loading error={error} onRetry={retry} />;
+  const { order, config } = data;
 
-  if (!order) return;
+  return (
+    <div className={`${page.page} ${page.stack}`}>
+      <Title title="Your Order" />
+      <div className={page.columns}>
+        <div className={page.card}>
+          <dl className={page.facts}>
+            <dt>Name</dt>
+            <dd>{order.name}</dd>
+            <dt>Address</dt>
+            <dd>{order.address}</dd>
+          </dl>
+          <OrderItemsList order={order} />
+        </div>
+        <div className={page.card}>
+          <Title title="Your Location" as="h2" />
+          <Map readonly location={order.addressLatLng} />
+        </div>
+      </div>
+      <div className={`${page.card} ${page.form}`}>
+        {order.totalPrice === 0 ? (
+          <ConfirmFreeOrder />
+        ) : config.paypalClientId ? (
+          <PaypalButtons
+            clientId={config.paypalClientId}
+            currency={config.currency}
+          />
+        ) : (
+          <p className={page.hint}>
+            Online payment is not available yet. Free food can be ordered now.
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function ConfirmFreeOrder() {
+  const { clearCart } = useCart();
+  const navigate = useNavigate();
+  const [isSaving, setIsSaving] = useState(false);
+
+  const confirm = async () => {
+    setIsSaving(true);
+    try {
+      const { id } = await confirmFreeOrder();
+      clearCart();
+      toast.success('Order confirmed');
+      navigate(`/track/${id}`);
+    } catch (error) {
+      toast.error(errorMessage(error));
+      setIsSaving(false);
+    }
+  };
 
   return (
     <>
-      <div className={classes.container}>
-        <div className={classes.content}>
-          <Title title="Order Form" fontSize="1.6rem" />
-          <div className={classes.summary}>
-            <div>
-              <h3>Name:</h3>
-              <span>{order.name}</span>
-            </div>
-            <div>
-              <h3>Address:</h3>
-              <span>{order.address}</span>
-            </div>
-          </div>
-          <OrderItemsList order={order} />
-        </div>
-
-        <div className={classes.map}>
-          <Title title="Your Location" fontSize="1.6rem" />
-          <Map readonly={true} location={order.addressLatLng} />
-        </div>
-
-        <div className={classes.buttons_container}>
-          <div className={classes.buttons}>
-            <PaypalButtons order={order} />
-          </div>
-        </div>
-      </div>
+      <p className={page.hint}>This food is free, nothing to pay.</p>
+      <Button text="Confirm Order" onClick={confirm} disabled={isSaving} />
     </>
   );
 }
