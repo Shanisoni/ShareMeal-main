@@ -27,17 +27,24 @@ export default function ProfilePage() {
           >
             <Input
               label="Name"
+              icon="user"
               autoComplete="name"
               {...register('name', { required: true, minLength: 2 })}
               error={errors.name}
             />
             <Input
               label="Address"
+              icon="address"
               autoComplete="street-address"
               {...register('address', { required: true, minLength: 5 })}
               error={errors.address}
             />
-            <Button type="submit" text="Update" disabled={isSubmitting} />
+            <Button
+              type="submit"
+              icon="save"
+              text="Update"
+              disabled={isSubmitting}
+            />
           </form>
         </div>
         <ChangePassword />
