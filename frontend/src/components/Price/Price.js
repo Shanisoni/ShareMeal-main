@@ -1,16 +1,8 @@
-import React from 'react';
-
-export default function Price({ price, locale, currency }) {
-  const formatPrice = () =>
-    new Intl.NumberFormat(locale, {
-      style: 'currency',
-      currency,
-    }).format(price);
-
-  return <span>{formatPrice()}</span>;
-}
-
-Price.defaultProps = {
-  locale: 'en-US',
+const dollars = new Intl.NumberFormat('en-US', {
+  style: 'currency',
   currency: 'USD',
-};
+});
+
+export default function Price({ price }) {
+  return <span>{price === 0 ? 'Free' : dollars.format(price)}</span>;
+}
