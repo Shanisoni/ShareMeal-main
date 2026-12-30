@@ -1,6 +1,5 @@
 import { Router } from 'express';
 import handler from 'express-async-handler';
-import { rateLimit } from 'express-rate-limit';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import {
@@ -12,7 +11,9 @@ import {
 import { UserModel } from '../models/user.model.js';
 import auth from '../middleware/auth.mid.js';
 import admin from '../middleware/admin.mid.js';
+import { limitGuesses, limitNewAccounts } from '../middleware/limits.mid.js';
 import { HttpError } from '../utils/httpError.js';
+import { paginate } from '../utils/paginate.js';
 import {
   email as readEmail,
   isId,
@@ -30,16 +31,6 @@ const UNKNOWN_USER_HASH = bcrypt.hashSync('unknown', PASSWORD_HASH_SALT_ROUNDS);
 
 const hashPassword = password =>
   bcrypt.hash(password, PASSWORD_HASH_SALT_ROUNDS);
-
-// Stops password guessing: 20 failed tries in 15 minutes for one visitor.
-const limitGuesses = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  limit: 20,
-  skipSuccessfulRequests: true,
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: { message: 'Too many tries, please wait 15 minutes' },
-});
 
 const findUser = async id => {
   const user = isId(id) ? await UserModel.findById(id) : null;
@@ -71,7 +62,7 @@ router.post(
 
 router.post(
   '/register',
-  limitGuesses,
+  limitNewAccounts,
   handler(async (req, res) => {
     const newUser = {
       name: text(req.body.name, 'Name', { min: 2, max: 80 }),
@@ -135,7 +126,7 @@ router.get(
     const { searchTerm } = req.params;
     const term = searchTerm && searchRegex(searchTerm);
     const filter = term ? { $or: [{ name: term }, { email: term }] } : {};
-    res.send(await UserModel.find(filter).sort('name'));
+    res.send(await paginate(UserModel, filter, req));
   })
 );
 
