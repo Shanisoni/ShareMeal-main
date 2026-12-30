@@ -1,33 +1,26 @@
-import React from 'react';
 import classes from './starRating.module.css';
-export default function StarRating({ stars, size }) {
-  const styles = {
-    width: size + 'px',
-    height: size + 'px',
-    marginRight: size / 6 + 'px',
-  };
 
-  function Star({ number }) {
-    const halfNumber = number - 0.5;
+const pictureFor = (stars, number) => {
+  if (stars >= number) return 'full';
+  return stars >= number - 0.5 ? 'half' : 'empty';
+};
 
-    return stars >= number ? (
-      <img src="/star-full.svg" style={styles} alt={number} />
-    ) : stars >= halfNumber ? (
-      <img src="/star-half.svg" style={styles} alt={number} />
-    ) : (
-      <img src="/star-empty.svg" style={styles} alt={number} />
-    );
-  }
-
+export default function StarRating({ stars, size = 18 }) {
   return (
-    <div className={classes.rating}>
+    <div
+      className={classes.rating}
+      role="img"
+      aria-label={`${stars} out of 5 stars`}
+    >
       {[1, 2, 3, 4, 5].map(number => (
-        <Star key={number} number={number} />
+        <img
+          key={number}
+          src={`/star-${pictureFor(stars, number)}.svg`}
+          width={size}
+          height={size}
+          alt=""
+        />
       ))}
     </div>
   );
 }
-
-StarRating.defaultProps = {
-  size: 18,
-};

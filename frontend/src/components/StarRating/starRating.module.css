@@ -1,5 +1,4 @@
 .rating {
   display: flex;
-  flex-wrap: nowrap;
-  /* color: aqua; */
+  gap: 4px;
 }
