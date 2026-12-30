@@ -25,6 +25,7 @@ export default function ChangePassword() {
         <Input
           type="password"
           label="Current Password"
+          icon="password"
           autoComplete="current-password"
           {...register('currentPassword', { required: true })}
           error={errors.currentPassword}
@@ -32,6 +33,7 @@ export default function ChangePassword() {
         <Input
           type="password"
           label="New Password (8 or more characters)"
+          icon="password"
           autoComplete="new-password"
           {...register('newPassword', { required: true, minLength: 8 })}
           error={errors.newPassword}
@@ -39,6 +41,7 @@ export default function ChangePassword() {
         <Input
           type="password"
           label="Confirm Password"
+          icon="password"
           autoComplete="new-password"
           {...register('confirmNewPassword', {
             required: true,
@@ -47,7 +50,12 @@ export default function ChangePassword() {
           })}
           error={errors.confirmNewPassword}
         />
-        <Button type="submit" text="Change" disabled={isSubmitting} />
+        <Button
+          type="submit"
+          icon="save"
+          text="Change"
+          disabled={isSubmitting}
+        />
       </form>
     </div>
   );
