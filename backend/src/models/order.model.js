@@ -1,47 +1,34 @@
 import { model, Schema, Types } from 'mongoose';
 import { OrderStatus } from '../constants/orderStatus.js';
-import { FoodModel } from './food.model.js';
 
-export const LatLngSchema = new Schema(
+const LatLngSchema = new Schema(
   {
     lat: { type: String, required: true },
     lng: { type: String, required: true },
   },
-  {
-    _id: false,
-  }
+  { _id: false }
 );
 
-export const OrderItemSchema = new Schema(
+const OrderItemSchema = new Schema(
   {
-    food: { type: Types.ObjectId, required: true, ref: 'Food' },
-    price: { type: Number, required: true },
-    quantity: { type: Number, required: true },
+    food: { type: Types.ObjectId, required: true, ref: 'food' },
+    // Copied from the food, so an old order still reads well after the food
+    // is edited or deleted.
+    name: { type: String },
+    imageUrl: { type: String },
+    price: { type: Number, required: true }, // unit price x quantity
+    quantity: { type: Number, required: true, min: 1 },
   },
-  {
-    _id: false,
-  }
+  { _id: false }
 );
 
-OrderItemSchema.pre('validate', async function (next) {
-  try {
-    const foodItem = await FoodModel.findById(this.food);
-    if (!foodItem) {
-      throw new Error('Food item not found');
-    }
-    this.price = foodItem.price * this.quantity;
-    next();
-  } catch (error) {
-    next(error);
-  }
-});
-
-const orderSchema = new Schema(
+const OrderSchema = new Schema(
   {
     name: { type: String, required: true },
     address: { type: String, required: true },
     addressLatLng: { type: LatLngSchema, required: true },
-    paymentId: { type: String },
+    paypalOrderId: { type: String }, // the payment that was started
+    paymentId: { type: String }, // the payment that went through
     totalPrice: { type: Number, required: true },
     items: { type: [OrderItemSchema], required: true },
     status: { type: String, default: OrderStatus.NEW },
@@ -49,18 +36,11 @@ const orderSchema = new Schema(
   },
   {
     timestamps: true,
-    toJSON: {
-      virtuals: true,
-    },
-    toObject: {
-      virtuals: true,
-    },
+    toJSON: { virtuals: true },
+    toObject: { virtuals: true },
   }
 );
 
-orderSchema.pre('validate', function (next) {
-  this.totalPrice = this.items.reduce((acc, item) => acc + item.price, 0);
-  next();
-});
+OrderSchema.index({ user: 1, createdAt: -1 });
 
-export const OrderModel = model('order', orderSchema);
+export const OrderModel = model('order', OrderSchema);
