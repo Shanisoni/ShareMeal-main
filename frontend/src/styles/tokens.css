@@ -75,7 +75,7 @@
   --letter-spacing-heading: -0.01em;
 
   /* Header, pages and footer start and end at the same place. */
-  --width-page: 1200px;
+  --width-page: 75rem;
   /* At most about 70 letters in a line, an easy length to read */
   --width-text: 40rem;
 
@@ -106,7 +106,7 @@
   --space-card: 1.25rem;
 }
 
-@media (max-width: 480px) {
+@media (max-width: 30em) {
   :root {
     --space-card: 1rem;
   }

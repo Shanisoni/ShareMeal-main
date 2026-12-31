@@ -13,7 +13,7 @@ html {
 }
 
 body {
-  min-width: 320px;
+  min-width: 300px;
   background: var(--color-bg);
   color: var(--color-text);
   font-family: var(--font-family);
