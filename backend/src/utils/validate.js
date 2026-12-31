@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import { BAD_REQUEST } from '../constants/httpStatus.js';
+import { isEasyPassword } from './easyPassword.js';
 import { HttpError } from './httpError.js';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -29,12 +30,17 @@ export const email = value => {
   return address;
 };
 
+const PASSWORD_MIN = 10;
+
 // bcrypt only reads the first 72 bytes, so longer passwords are refused.
-export const newPassword = value => {
-  if (typeof value !== 'string' || value.length < 8) {
-    fail('Password must be at least 8 characters');
+export const newPassword = (value, { name = '', email: address = '' } = {}) => {
+  if (typeof value !== 'string' || value.length < PASSWORD_MIN) {
+    fail(`Password must be at least ${PASSWORD_MIN} characters`);
   }
   if (Buffer.byteLength(value) > 72) fail('Password is too long');
+  if (isEasyPassword(value, [name, address, address.split('@')[0]])) {
+    fail('That password is easy to guess. Try three random words');
+  }
   return value;
 };
 
@@ -55,8 +61,8 @@ export const list = (value, label, { required = false } = {}) => {
   const parts = Array.isArray(value)
     ? value
     : typeof value === 'string'
-    ? value.split(',')
-    : [];
+      ? value.split(',')
+      : [];
   const clean = parts
     .filter(part => typeof part === 'string')
     .map(part => part.trim())
@@ -73,4 +79,9 @@ export const isId = value =>
 
 /** Lets visitors search for any text, including ( [ * and so on. */
 export const searchRegex = value =>
-  new RegExp(String(value).slice(0, 100).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+  new RegExp(
+    String(value)
+      .slice(0, 100)
+      .replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),
+    'i'
+  );
