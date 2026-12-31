@@ -1,7 +1,25 @@
 /* Hero */
 .hero {
+  /* The picture starts behind the header, so there is no edge between them. */
+  margin-top: calc(-1 * var(--size-header));
+  padding-top: var(--size-header);
+  position: relative;
+  isolation: isolate;
   background-position: center;
   background-size: cover;
+}
+
+/* A fine grid that slowly fades out at the bottom. */
+.hero::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(var(--color-grid) 1px, transparent 1px) 50% 0 / 2rem 2rem,
+    linear-gradient(90deg, var(--color-grid) 1px, transparent 1px) 50% 0 / 2rem
+      2rem;
+  mask-image: linear-gradient(var(--color-bg) 55%, transparent);
+  content: '';
 }
 
 .heroInner {
@@ -9,70 +27,67 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 2rem;
   align-items: center;
-  max-width: 1300px;
-  min-height: min(38rem, calc(100vh - 70px));
+  max-width: var(--width-page);
+  min-height: min(34rem, calc(100vh - var(--size-header)));
   margin: 0 auto;
   padding: 3rem 1.25rem;
 }
 
 .heroText h1 {
   font-size: var(--font-size-display);
+  letter-spacing: var(--letter-spacing-display);
+  line-height: var(--line-height-tight);
 }
 
 .tagline {
   text-wrap: balance;
   margin: 0.75rem 0 1.25rem;
-  font-family: var(--font-heading);
   font-size: var(--font-size-xl);
-  line-height: 1.3;
+  line-height: var(--line-height-heading);
 }
 
 .lead {
-  max-width: 34rem;
+  max-width: var(--width-text);
   color: var(--color-text-muted);
+  font-size: var(--font-size-lg);
+  line-height: var(--line-height-relaxed);
 }
 
 .heroButtons {
   display: flex;
-  flex-wrap: wrap;
-  gap: 1.25rem;
+  gap: 1rem;
+  max-width: 24rem;
   margin-top: 2rem;
+}
+
+.heroButtons > * {
+  flex: 1;
+  min-width: 0;
+  padding-right: 0.5rem;
+  padding-left: 0.5rem;
 }
 
 .heroImage {
   justify-self: center;
-  width: min(100%, 30rem);
+  width: min(100%, 26rem);
   height: auto;
 }
 
 /* Sections */
 .section {
-  max-width: 1300px;
+  max-width: var(--width-page);
   margin: 0 auto;
-  padding: 4rem 1.25rem;
+  padding: 2.5rem 1.25rem;
+}
+
+.section:last-child {
+  padding-bottom: 4rem;
 }
 
 .heading {
-  font-size: var(--font-size-3xl);
+  margin-bottom: 1.25rem;
+  font-size: var(--font-size-2xl);
   font-weight: var(--font-weight-bold);
-  text-align: center;
-}
-
-.heading::after {
-  display: block;
-  width: 5rem;
-  height: 0.25rem;
-  margin: 0.9rem auto 0;
-  background: var(--color-primary);
-  border-radius: var(--radius-full);
-  content: '';
-}
-
-.intro {
-  max-width: 44rem;
-  margin: 1.25rem auto 2.5rem;
-  color: var(--color-text-muted);
-  text-align: center;
 }
 
 .features {
@@ -87,41 +102,29 @@
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  text-align: center;
-  transition: transform 0.25s ease;
-}
-
-.card:hover {
-  transform: translateY(-5px);
 }
 
 .card img {
   width: 100%;
-  height: 10rem;
+  height: 9rem;
   border-radius: var(--radius-md);
-  object-fit: cover;
+  object-fit: contain;
 }
 
 .card h3 {
-  display: grid;
-  justify-items: center;
-  gap: 0.5rem;
-  margin: 1rem 0 0.5rem;
+  margin: 1rem 0 0.25rem;
   font-size: var(--font-size-lg);
-}
-
-.card svg {
-  color: var(--color-highlight);
 }
 
 .card p {
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
+  line-height: var(--line-height-relaxed);
 }
 
 .team {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
   gap: 1.25rem;
   list-style: none;
 }
@@ -150,42 +153,51 @@
   font-size: var(--font-size-sm);
 }
 
-/* Footer */
-.footer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem 2rem;
-  padding: 1.5rem max(1.25rem, calc((100% - 1300px) / 2));
+/* Questions */
+.faq {
+  max-width: 48rem;
+}
+
+.faq h2 {
+  text-align: center;
+}
+
+.question {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.question:first-child {
   border-top: 1px solid var(--color-border);
 }
 
-.footerLogo {
+.question summary {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-semibold);
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem 0;
+  cursor: pointer;
+  list-style: none;
 }
 
-.footer p {
-  font-size: var(--font-size-sm);
+.question summary::-webkit-details-marker {
+  display: none;
 }
 
-.footer a:hover {
-  color: var(--color-highlight);
+.question svg {
+  flex: none;
+  color: var(--color-text-muted);
+  transition: transform 0.2s ease;
 }
 
-.social {
-  display: flex;
+.question[open] svg {
+  transform: rotate(180deg);
 }
 
-.social a {
-  display: grid;
-  place-items: center;
-  width: var(--size-touch);
-  height: var(--size-touch);
+.question p {
+  max-width: var(--width-text);
+  padding: 0 2rem 1rem 0;
+  color: var(--color-text-muted);
 }
 
 @media (max-width: 1000px) {
@@ -199,15 +211,6 @@
     grid-template-columns: minmax(0, 1fr);
     min-height: 0;
     padding-top: 2.5rem;
-    text-align: center;
-  }
-
-  .lead {
-    margin: 0 auto;
-  }
-
-  .heroButtons {
-    justify-content: center;
   }
 
   .heroImage {
@@ -216,15 +219,6 @@
 
   .section {
     padding: 2.5rem 1.25rem;
-  }
-
-  .team {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .footer {
-    flex-direction: column;
-    text-align: center;
   }
 }
 
