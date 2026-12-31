@@ -28,7 +28,7 @@ export default function CheckoutPage() {
 
   const submit = async ({ name, address }) => {
     if (!location) {
-      toast.warning('Please select your location on the map');
+      toast.warning('Tap the map to show where you are');
       return;
     }
 
@@ -54,40 +54,41 @@ export default function CheckoutPage() {
       className={`${page.page} ${page.stack}`}
       noValidate
     >
-      <Title title="Checkout" />
-      <div className={page.columns}>
-        <div className={`${page.card} ${page.form}`}>
-          <Input
-            label="Full Name"
-            icon="user"
-            autoComplete="name"
-            {...register('name', { required: true })}
-            error={errors.name}
-          />
-          <Input
-            label="Delivery Address"
-            icon="address"
-            autoComplete="street-address"
-            {...register('address', { required: true, minLength: 5 })}
-            error={errors.address}
-          />
+      <Title title="Checkout" back={{ to: '/cart', name: 'Cart' }} />
+      <div className={page.split}>
+        <div className={page.stack}>
+          <div className={`${page.card} ${page.form}`}>
+            <Input
+              label="Full name"
+              autoComplete="name"
+              {...register('name', { required: true })}
+              error={errors.name}
+            />
+            <Input
+              label="Address"
+              autoComplete="street-address"
+              {...register('address', { required: true, minLength: 5 })}
+              error={errors.address}
+            />
+          </div>
+          <div className={page.card}>
+            <Title title="Your location" as="h2" />
+            <Map location={location} onChange={setLocation} />
+          </div>
+        </div>
+        <div className={`${page.card} ${page.sticky} ${page.form}`}>
           <OrderItemsList order={cart} />
+          <Button
+            type="submit"
+            text={isSubmitting ? 'Please wait...' : 'Continue'}
+            disabled={isSubmitting}
+          />
           <p className={page.hint}>
-            The donor will see your name, address and email to arrange the
-            pickup.
+            We give your name, address and email to the donor, so you two can
+            plan the pickup.
           </p>
         </div>
-        <div className={page.card}>
-          <Title title="Choose Your Location" as="h2" />
-          <Map location={location} onChange={setLocation} />
-        </div>
       </div>
-      <Button
-        type="submit"
-        icon="continue"
-        text={isSubmitting ? 'Please wait...' : 'Continue'}
-        disabled={isSubmitting}
-      />
     </form>
   );
 }
