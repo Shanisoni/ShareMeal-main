@@ -1,29 +1,30 @@
 .layout {
-  align-items: center;
+  max-width: 32rem;
+  padding-bottom: 1.25rem;
 }
 
-.intro {
-  display: grid;
-  gap: 0.75rem;
-  justify-items: center;
+.layout h1 {
+  margin-bottom: 1.25rem;
+  font-size: var(--font-size-2xl);
   text-align: center;
 }
 
-.intro img {
-  width: min(100%, 25rem);
+.links {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+  list-style: none;
 }
 
-.intro h1 {
-  font-size: var(--font-size-3xl);
+.links a {
+  display: grid;
+  place-items: center;
+  width: var(--size-touch);
+  height: var(--size-touch);
+  color: var(--color-text-muted);
 }
 
-.intro a {
-  color: var(--color-highlight);
-  overflow-wrap: anywhere;
-}
-
-@media (max-width: 860px) {
-  .intro img {
-    width: 14rem;
-  }
+.links a:hover {
+  color: var(--color-text);
 }
