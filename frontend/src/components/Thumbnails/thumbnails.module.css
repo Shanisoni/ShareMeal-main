@@ -69,10 +69,16 @@
 .place {
   display: flex;
   gap: 0.4rem;
-  align-items: center;
+  align-items: flex-start;
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
   overflow-wrap: anywhere;
+}
+
+/* The pin stays beside the first line of a long address. */
+.place svg {
+  flex: none;
+  margin-top: 0.2em;
 }
 
 .details {

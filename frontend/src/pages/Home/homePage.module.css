@@ -2,4 +2,5 @@
   margin-bottom: 1rem;
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
 }
