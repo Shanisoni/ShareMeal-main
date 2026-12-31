@@ -41,7 +41,7 @@
 }
 
 /* On phones a wide button is easy to reach with either thumb. */
-@media (max-width: 480px) {
+@media (max-width: 30em) {
   .button {
     width: 100%;
   }

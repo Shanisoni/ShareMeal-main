@@ -38,7 +38,7 @@
 }
 
 /* One line that moves sideways, so the list starts higher on a phone. */
-@media (max-width: 600px) {
+@media (max-width: 37.5em) {
   .chips {
     flex-wrap: nowrap;
     margin-right: -1rem;
