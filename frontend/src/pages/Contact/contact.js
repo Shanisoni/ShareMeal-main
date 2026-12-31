@@ -5,8 +5,8 @@ import { toast } from 'react-toastify';
 import Button from '../../components/Button/Button';
 import Icon from '../../components/Icon/Icon';
 import Input from '../../components/Input/Input';
-import { EMAIL, SOCIAL } from '../../constants/contact';
-import { EMAIL as EMAIL_PATTERN } from '../../constants/patterns';
+import { CONTACT_LINKS } from '../../constants/contact';
+import { EMAIL } from '../../constants/patterns';
 import page from '../../styles/page.module.css';
 import classes from './contact.module.css';
 
@@ -14,11 +14,6 @@ import classes from './contact.module.css';
 const EMAILJS_SERVICE = 'service_n40qigl';
 const EMAILJS_TEMPLATE = 'template_wtl1zmb';
 const EMAILJS_PUBLIC_KEY = 'pMoNR7z4RCbDQ8WbA';
-
-const LINKS = [
-  { name: 'Email', url: `mailto:${EMAIL}`, icon: 'email' },
-  ...SOCIAL,
-];
 
 export default function ContactPage() {
   const form = useRef();
@@ -67,7 +62,7 @@ export default function ContactPage() {
             autoComplete="email"
             {...register('from_email', {
               required: true,
-              pattern: EMAIL_PATTERN,
+              pattern: EMAIL,
             })}
             error={errors.from_email}
           />
@@ -91,7 +86,7 @@ export default function ContactPage() {
       </div>
 
       <ul className={classes.links}>
-        {LINKS.map(({ name, url, icon }) => (
+        {CONTACT_LINKS.map(({ name, url, icon }) => (
           <li key={name}>
             <a
               href={url}

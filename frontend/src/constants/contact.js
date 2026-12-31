@@ -1,6 +1,5 @@
-export const EMAIL = 'shanisoni7084@gmail.com';
-
-export const SOCIAL = [
+export const CONTACT_LINKS = [
+  { name: 'Email us', url: 'mailto:shanisoni7084@gmail.com', icon: 'email' },
   { name: 'X', url: 'https://x.com/shani_soni__', icon: 'x' },
   {
     name: 'Instagram',
