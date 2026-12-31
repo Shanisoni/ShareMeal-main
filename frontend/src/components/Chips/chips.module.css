@@ -1,0 +1,60 @@
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.chips a {
+  display: inline-flex;
+  flex: none;
+  gap: 0.4rem;
+  padding: 0.4rem 0.9rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
+}
+
+.chips span {
+  opacity: 0.75;
+}
+
+.chips a:hover {
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+}
+
+.chips a.active {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.chips a.active span {
+  opacity: 1;
+}
+
+/* One line that moves sideways, so the list starts higher on a phone. */
+@media (max-width: 600px) {
+  .chips {
+    flex-wrap: nowrap;
+    margin-right: -1rem;
+    margin-left: -1rem;
+    padding: 0.25rem 1rem; /* room for the focus ring */
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .chips::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (pointer: coarse) {
+  .chips a {
+    padding: 0.6rem 1rem;
+  }
+}
