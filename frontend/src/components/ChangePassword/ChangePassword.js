@@ -16,7 +16,7 @@ export default function ChangePassword() {
 
   return (
     <div className={page.card}>
-      <Title title="Change Password" as="h2" />
+      <Title title="Change password" as="h2" />
       <form
         className={page.form}
         onSubmit={handleSubmit(changePassword)}
@@ -24,24 +24,21 @@ export default function ChangePassword() {
       >
         <Input
           type="password"
-          label="Current Password"
-          icon="password"
+          label="Current password"
           autoComplete="current-password"
           {...register('currentPassword', { required: true })}
           error={errors.currentPassword}
         />
         <Input
           type="password"
-          label="New Password (8 or more characters)"
-          icon="password"
+          label="New password (10 or more characters)"
           autoComplete="new-password"
-          {...register('newPassword', { required: true, minLength: 8 })}
+          {...register('newPassword', { required: true, minLength: 10 })}
           error={errors.newPassword}
         />
         <Input
           type="password"
-          label="Confirm Password"
-          icon="password"
+          label="Confirm password"
           autoComplete="new-password"
           {...register('confirmNewPassword', {
             required: true,
@@ -50,12 +47,7 @@ export default function ChangePassword() {
           })}
           error={errors.confirmNewPassword}
         />
-        <Button
-          type="submit"
-          icon="save"
-          text="Change"
-          disabled={isSubmitting}
-        />
+        <Button type="submit" text="Change password" disabled={isSubmitting} />
       </form>
     </div>
   );
