@@ -1,9 +1,9 @@
 import { Link } from 'react-router-dom';
-import { EMAIL, SOCIAL } from '../../constants/contact';
+import { CONTACT_LINKS } from '../../constants/contact';
 import Icon from '../Icon/Icon';
 import classes from './footer.module.css';
 
-const EXPLORE = [
+const PAGES = [
   ['/homepage', 'Find food'],
   ['/admin/addFood', 'Donate food'],
   ['/about', 'About'],
@@ -13,33 +13,27 @@ const EXPLORE = [
 export default function Footer() {
   return (
     <footer className={classes.footer}>
-      <div className={classes.columns}>
-        <div className={classes.about}>
-          <Link to="/" className={classes.logo}>
-            <img src="/images/logo.svg" alt="" width="34" height="32" />
+      <div className={classes.row}>
+        <Link to="/" className={classes.logo}>
+          <img src="/images/logo.svg" alt="" width="34" height="32" />
+          <span>
             ShareMeal
-          </Link>
-          <p>Got extra food? Someone nearby could use it.</p>
-        </div>
+            <small>© {new Date().getFullYear()}</small>
+          </span>
+        </Link>
 
-        <nav aria-label="Explore">
-          <h2>Explore</h2>
-          <ul>
-            {EXPLORE.map(([route, name]) => (
-              <li key={route}>
-                <Link to={route}>{name}</Link>
-              </li>
-            ))}
-          </ul>
+        <nav className={classes.pages} aria-label="Footer">
+          {PAGES.map(([route, name]) => (
+            <Link key={route} to={route}>
+              {name}
+            </Link>
+          ))}
         </nav>
 
-        <div className={classes.contact}>
-          <h2>Get in touch</h2>
-          <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
-          <div className={classes.social}>
-            {SOCIAL.map(({ name, url, icon }) => (
+        <ul className={classes.contact}>
+          {CONTACT_LINKS.map(({ name, url, icon }) => (
+            <li key={name}>
               <a
-                key={name}
                 href={url}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -47,14 +41,10 @@ export default function Footer() {
               >
                 <Icon name={icon} size="md" />
               </a>
-            ))}
-          </div>
-        </div>
+            </li>
+          ))}
+        </ul>
       </div>
-
-      <p className={classes.copyright}>
-        © {new Date().getFullYear()} ShareMeal
-      </p>
     </footer>
   );
 }

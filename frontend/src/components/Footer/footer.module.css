@@ -5,88 +5,84 @@
   font-size: var(--font-size-sm);
 }
 
-.columns {
+/* Logo on the left, pages in the middle, contact on the right */
+.row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  gap: 2rem clamp(2.5rem, 9vw, 8rem);
+  grid-template-columns: 1fr auto 1fr;
+  gap: 0.5rem 2rem;
+  align-items: center;
   max-width: var(--width-page);
   margin: 0 auto;
-  padding: 2.5rem 1.25rem 2rem;
-}
-
-.about p {
-  max-width: 20rem;
-  margin-top: 0.75rem;
+  padding: 1rem 1.25rem;
 }
 
 .logo {
   display: inline-flex;
   align-items: center;
+  justify-self: start;
   gap: 0.6rem;
   color: var(--color-text);
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-bold);
-}
-
-.footer h2 {
-  margin-bottom: 0.5rem;
-  color: var(--color-text);
   font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-heading);
 }
 
-.footer ul {
+.logo small {
+  display: block;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-normal);
+}
+
+.pages {
+  display: flex;
+  gap: 0.25rem 1.75rem;
+}
+
+.pages a {
+  padding: 0.6rem 0;
+  white-space: nowrap;
+}
+
+.pages a:hover,
+.contact a:hover {
+  color: var(--color-text);
+}
+
+.contact {
+  display: flex;
+  justify-self: end;
+  margin-right: -0.75rem; /* lines the last icon up with the page edge */
   list-style: none;
 }
 
-.footer li a,
-.contact > a {
-  display: inline-block;
-  padding: 0.4rem 0;
-  overflow-wrap: anywhere;
-}
-
-.footer a:hover {
-  color: var(--color-text);
-}
-
-.social {
-  display: flex;
-  gap: 0.25rem;
-  margin: 0.25rem 0 0 -0.75rem; /* lines the first logo up with the text */
-}
-
-.social a {
+.contact a {
   display: grid;
   place-items: center;
   width: var(--size-touch);
   height: var(--size-touch);
 }
 
-.copyright {
-  width: calc(100% - 2.5rem);
-  max-width: calc(var(--width-page) - 2.5rem);
-  margin: 0 auto;
-  padding: 1.25rem 0;
-  border-top: 1px solid var(--color-border);
-}
+/* Logo and contact stay in one line, the pages get their own line below. */
+@media (max-width: 760px) {
+  .row {
+    grid-template-columns: auto auto;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    padding: 0.75rem 1rem;
+  }
 
-/* Fingers need more room than a mouse. */
-@media (pointer: coarse) {
-  .footer li a,
-  .contact > a {
-    padding: 0.7rem 0;
+  .pages {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    justify-content: space-between;
+    gap: 0.5rem;
+    max-width: 26rem;
   }
 }
 
-@media (max-width: 600px) {
-  .columns {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 1.75rem;
-    padding: 2.5rem 1.25rem 1.5rem;
-  }
-
-  .footer ul {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+@media (max-width: 360px) {
+  .contact a {
+    width: 2.25rem;
   }
 }
