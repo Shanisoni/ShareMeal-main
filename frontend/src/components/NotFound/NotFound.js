@@ -6,14 +6,13 @@ export default function NotFound({
   message = 'Nothing found',
   icon = 'notFound',
   linkRoute = '/',
-  linkText = 'Go To Home Page',
-  linkIcon = 'home',
+  linkText = 'Go to home page',
 }) {
   return (
     <div className={classes.container}>
       <Icon name={icon} size="xl" />
       <p>{message}</p>
-      <Button to={linkRoute} text={linkText} icon={linkIcon} />
+      <Button to={linkRoute} text={linkText} />
     </div>
   );
 }
