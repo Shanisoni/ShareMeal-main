@@ -53,7 +53,7 @@ function LocationMarker({ readonly, location, onChange }) {
       map.flyTo(latlng, CLOSE_ZOOM);
     },
     locationerror() {
-      toast.error('Your location was not found. Tap the map instead');
+      toast.error("We couldn't find you. Tap the map instead");
     },
   });
 
@@ -77,7 +77,7 @@ function LocationMarker({ readonly, location, onChange }) {
           onClick={() => map.locate()}
         >
           <Icon name="locate" />
-          Find My Location
+          Find my location
         </button>
       )}
 
