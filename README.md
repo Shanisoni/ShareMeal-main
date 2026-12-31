@@ -46,6 +46,6 @@ Render logs say what is missing.
   `<Icon name="cart" />`.
   Use an icon only when it helps: alone for well-known signs (search, cart,
   menu, close), and with text for status. Not in the menu or beside form labels.
-- Below 1061px the menu opens from the side (`components/SideMenu`). The footer
+- Below 66.3125em (1061px) the menu opens from the side (`components/SideMenu`). The footer
   (`components/Footer`) is the same on every page.
 - `npm run lint:styles` in `frontend` finds values that are not tokens.
