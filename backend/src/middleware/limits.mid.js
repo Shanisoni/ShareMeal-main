@@ -38,6 +38,23 @@ export const limitGuesses = limit(
   { skipSuccessfulRequests: true }
 );
 
+// The same for one account, when the guesses come from many computers. It is
+// higher than the limit above, so one person cannot lock out someone else.
+export const limitAccountGuesses = limit(
+  60,
+  50,
+  'Too many tries for this account, please try again in an hour',
+  {
+    skipSuccessfulRequests: true,
+    keyGenerator: req => {
+      const email = req.user?.email ?? req.body.email;
+      return typeof email === 'string'
+        ? `account:${email.trim().toLowerCase().slice(0, 254)}`
+        : byVisitor(req);
+    },
+  }
+);
+
 export const limitNewAccounts = limit(
   60,
   20,
