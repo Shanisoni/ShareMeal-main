@@ -18,7 +18,7 @@ import FoodsAdminPage from './pages/FoodsAdmin/FoodsAdminPage';
 import FoodEditPage from './pages/FoodEdit/FoodEditPage';
 import UsersPage from './pages/UsersPage/UsersPage';
 import UserEditPage from './pages/UserEdit/UserEditPage';
-import FeatureSection from './components/HomeComponents/FeatureSection';
+import AboutPage from './pages/About/AboutPage';
 import ContactPage from './pages/Contact/contact';
 import RequestsPage from './pages/Requests/RequestsPage';
 import NotFound from './components/NotFound/NotFound';
@@ -34,7 +34,7 @@ export default function AppRoutes() {
       <Route path="/cart" element={<CartPage />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
-      <Route path="/about" element={<FeatureSection />} />
+      <Route path="/about" element={<AboutPage />} />
       <Route path="/contact" element={<ContactPage />} />
 
       <Route
