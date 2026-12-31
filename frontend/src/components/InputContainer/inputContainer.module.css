@@ -5,11 +5,8 @@
 }
 
 .label {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
   color: var(--color-text);
-  font-weight: var(--font-weight-semibold);
+  font-size: var(--font-size-sm);
 }
 
 .error {
