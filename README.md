@@ -32,10 +32,20 @@ Add the names from `backend/.env.example` under **Environment**.
 `/api/health` answers `ok` when the database is connected. If it does not, the
 Render logs say what is missing.
 
-## Colors, font sizes and icons
+## Colors, fonts and icons
 
-- Colors, font sizes and corners live in `frontend/src/styles/tokens.css`. Use
+- Colors, the font (Poppins), font sizes and corners live in `frontend/src/styles/tokens.css`. Use
   the names, for example `color: var(--color-text)`.
+- Page titles are 600, small titles, buttons and prices 500, all other text 400.
+- One brand color: `--color-primary` for the main button and the chosen filter,
+  `--color-accent` for links and focus rings. Yellow, green and red only have a
+  meaning (few left, free, error).
+- Page titles start on the left, with search or a button on the right.
+- Words use sentence case: "Add to cart".
 - Icons live in `frontend/src/components/Icon/icons.js`. Use them as
   `<Icon name="cart" />`.
+  Use an icon only when it helps: alone for well-known signs (search, cart,
+  menu, close), and with text for status. Not in the menu or beside form labels.
+- Below 1061px the menu opens from the side (`components/SideMenu`). The footer
+  (`components/Footer`) is the same on every page.
 - `npm run lint:styles` in `frontend` finds values that are not tokens.
