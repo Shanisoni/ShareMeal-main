@@ -5,7 +5,7 @@
 }
 
 .card {
-  padding: 2rem;
+  padding: var(--space-card);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
@@ -36,10 +36,4 @@
 .below a {
   color: var(--color-accent);
   text-decoration: underline;
-}
-
-@media (max-width: 480px) {
-  .card {
-    padding: 1.5rem 1.1rem;
-  }
 }
