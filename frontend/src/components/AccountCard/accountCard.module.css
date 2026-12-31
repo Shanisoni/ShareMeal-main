@@ -1,0 +1,45 @@
+.layout {
+  max-width: 26rem;
+  margin: 0 auto;
+  padding: clamp(1.5rem, 7vh, 4.5rem) 1rem 3.5rem;
+}
+
+.card {
+  padding: 2rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.card > img {
+  display: block;
+  margin: 0 auto 0.75rem;
+}
+
+.card h1 {
+  font-size: var(--font-size-2xl);
+  text-align: center;
+}
+
+.text {
+  margin: 0.25rem 0 1.5rem;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.below {
+  margin-top: 1.25rem;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.below a {
+  color: var(--color-accent);
+  text-decoration: underline;
+}
+
+@media (max-width: 480px) {
+  .card {
+    padding: 1.5rem 1.1rem;
+  }
+}
