@@ -11,7 +11,11 @@ import {
 import { UserModel } from '../models/user.model.js';
 import auth from '../middleware/auth.mid.js';
 import admin from '../middleware/admin.mid.js';
-import { limitGuesses, limitNewAccounts } from '../middleware/limits.mid.js';
+import {
+  limitAccountGuesses,
+  limitGuesses,
+  limitNewAccounts,
+} from '../middleware/limits.mid.js';
 import { HttpError } from '../utils/httpError.js';
 import { paginate } from '../utils/paginate.js';
 import {
@@ -41,6 +45,7 @@ const findUser = async id => {
 router.post(
   '/login',
   limitGuesses,
+  limitAccountGuesses,
   handler(async (req, res) => {
     const { password } = req.body;
     const email = readEmail(req.body.email);
@@ -67,17 +72,20 @@ router.post(
     const newUser = {
       name: text(req.body.name, 'Name', { min: 2, max: 80 }),
       email: readEmail(req.body.email),
-      password: readNewPassword(req.body.password),
       address: text(req.body.address, 'Address', { min: 5, max: 300 }),
     };
+    const password = readNewPassword(req.body.password, newUser);
 
     if (await UserModel.exists({ email: newUser.email })) {
-      throw new HttpError(CONFLICT, 'User already exists, please login!');
+      throw new HttpError(
+        CONFLICT,
+        'There is already an account with this email'
+      );
     }
 
     const user = await UserModel.create({
       ...newUser,
-      password: await hashPassword(newUser.password),
+      password: await hashPassword(password),
     });
     res.status(201).send(generateTokenResponse(user));
   })
@@ -100,8 +108,10 @@ router.put(
   '/changePassword',
   limitGuesses,
   auth,
+  limitAccountGuesses,
   handler(async (req, res) => {
     const { currentPassword } = req.body;
+    const newPassword = readNewPassword(req.body.newPassword, req.user);
     const matches = await bcrypt.compare(
       typeof currentPassword === 'string' ? currentPassword : '',
       req.user.password
@@ -109,9 +119,12 @@ router.put(
     if (!matches) {
       throw new HttpError(BAD_REQUEST, 'Current password is not correct');
     }
+    if (newPassword === currentPassword) {
+      throw new HttpError(BAD_REQUEST, 'Please choose a different password');
+    }
 
     req.user.set({
-      password: await hashPassword(readNewPassword(req.body.newPassword)),
+      password: await hashPassword(newPassword),
       passwordChangedAt: new Date(),
     });
     await req.user.save();
