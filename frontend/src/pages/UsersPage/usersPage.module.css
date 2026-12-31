@@ -8,10 +8,10 @@
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  padding: 0.9rem 1rem;
+  padding: var(--space-card);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
 }
 
 .person {
@@ -38,6 +38,11 @@
   border: none;
   color: var(--color-accent);
   cursor: pointer;
+}
+
+/* Its own space for fingers does not count as space of the card. */
+.action:last-child {
+  margin-right: -0.4rem;
 }
 
 .action:hover {
