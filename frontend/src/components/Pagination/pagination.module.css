@@ -16,10 +16,9 @@
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-full);
   color: var(--color-text);
-  font-weight: var(--font-weight-semibold);
 }
 
 .container a:hover {
-  border-color: var(--color-highlight);
-  color: var(--color-highlight);
+  border-color: var(--color-accent);
+  color: var(--color-accent);
 }
