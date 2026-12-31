@@ -1,9 +1,9 @@
 /* Layout shared by all pages, so they line up on every screen size. */
 .page {
   width: 100%;
-  max-width: 1200px;
+  max-width: var(--width-page);
   margin: 0 auto;
-  padding: 2rem 1.25rem 4rem;
+  padding: 1.75rem 1.25rem 3.5rem;
 }
 
 .narrow {
@@ -29,9 +29,26 @@
   align-items: start;
 }
 
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+/* Stays in view while the longer side is scrolled. */
+.sticky {
+  position: sticky;
+  top: calc(var(--size-header) + 1.5rem);
+}
+
 .stack {
   display: grid;
   gap: 1.5rem;
+}
+
+.stack > :first-child {
+  margin-bottom: 0;
 }
 
 .form {
@@ -41,21 +58,30 @@
 
 .hint {
   color: var(--color-text-muted);
-  text-align: center;
+  font-size: var(--font-size-sm);
 }
 
 .hint a {
-  color: var(--color-highlight);
-  font-weight: var(--font-weight-semibold);
+  color: var(--color-accent);
   text-decoration: underline;
 }
 
 .link {
-  color: var(--color-highlight);
+  color: var(--color-accent);
   text-decoration: underline;
 }
 
-@media (max-width: 860px) {
+@media (max-width: 900px) {
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sticky {
+    position: static;
+  }
+}
+
+@media (max-width: 720px) {
   .columns {
     grid-template-columns: minmax(0, 1fr);
   }
