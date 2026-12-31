@@ -1,13 +1,23 @@
-.title {
+.top {
+  display: grid;
+  justify-items: start;
   margin-bottom: 1.25rem;
-  color: var(--color-text);
-  text-align: center;
 }
 
-h1.title {
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 2rem;
+  width: 100%;
+}
+
+.row h1 {
   font-size: var(--font-size-2xl);
 }
 
-h2.title {
-  font-size: var(--font-size-xl);
+.small {
+  margin-bottom: 1rem;
+  font-size: var(--font-size-lg);
 }
