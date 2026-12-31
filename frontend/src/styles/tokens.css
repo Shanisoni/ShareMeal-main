@@ -101,6 +101,15 @@
   --size-field: 2.5rem;
 
   --size-header: 4rem;
+
+  /* Space inside every card, the same on all four sides */
+  --space-card: 1.25rem;
+}
+
+@media (max-width: 480px) {
+  :root {
+    --space-card: 1rem;
+  }
 }
 
 /* Fingers need more room, and an iPhone zooms in on fields below 16px. */
