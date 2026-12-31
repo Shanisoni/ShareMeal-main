@@ -9,7 +9,7 @@ export default function Loading({ error, onRetry }) {
       <div className={classes.container} role="alert">
         <Icon name="warning" size="xl" />
         <p>{error}</p>
-        <Button text="Try again" icon="retry" onClick={onRetry} />
+        <Button text="Try again" onClick={onRetry} />
       </div>
     );
   }
