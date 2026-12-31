@@ -1,9 +1,14 @@
-import { useEffect, useState } from 'react';
-import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { useCallback, useEffect, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { PAGES } from '../../constants/pages';
 import { useAuth } from '../../hooks/useAuth';
 import { useCart } from '../../hooks/useCart';
 import Icon from '../Icon/Icon';
+import SideMenu from '../SideMenu/SideMenu';
 import classes from './header.module.css';
+
+// The same width as in header.module.css
+const WIDE_SCREEN = '(min-width: 1061px)';
 
 export default function Header() {
   const { user, logout } = useAuth();
@@ -11,65 +16,60 @@ export default function Header() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
+  const closeMenu = useCallback(() => setMenuOpen(false), []);
 
-  useEffect(() => setMenuOpen(false), [pathname]);
+  useEffect(closeMenu, [closeMenu, pathname]);
+
+  // A tablet that is turned sideways gets the normal menu instead.
+  useEffect(() => {
+    const wideScreen = window.matchMedia(WIDE_SCREEN);
+    wideScreen.addEventListener('change', closeMenu);
+    return () => wideScreen.removeEventListener('change', closeMenu);
+  }, [closeMenu]);
 
   const handleLogout = () => {
-    setMenuOpen(false);
+    closeMenu();
     navigate('/');
     logout();
   };
 
-  const pages = [
-    ['/', 'Home', 'home'],
-    ['/homepage', 'Foods', 'food'],
-    ['/about', 'About', 'about'],
-    ['/contact', 'Contact', 'contact'],
-    ...(user ? [['/dashboard', 'Dashboard', 'dashboard']] : []),
-  ];
+  const pages = PAGES.filter(({ forMembers }) => user || !forMembers);
 
   return (
     <header className={classes.header}>
       <div className={classes.container}>
         <Link to="/" className={classes.logo}>
-          <img src="/images/logo.png" alt="" width="50" height="50" />
+          <img src="/images/logo.svg" alt="" width="38" height="36" />
           ShareMeal
         </Link>
 
-        <nav
-          id="main-menu"
-          className={`${classes.menu} ${menuOpen ? classes.open : ''}`}
-        >
-          {pages.map(([route, name, icon]) => (
-            <NavLink
-              key={route}
-              to={route}
-              end
-              className={({ isActive }) => (isActive ? classes.active : '')}
+        <nav className={classes.menu} aria-label="Pages">
+          {pages.map(({ to, name, area }) => (
+            <Link
+              key={to}
+              to={to}
+              className={area.test(pathname) ? classes.active : ''}
+              aria-current={area.test(pathname) ? 'page' : undefined}
             >
-              <Icon name={icon} />
               {name}
-            </NavLink>
+            </Link>
           ))}
           <span className={classes.account}>
             {user ? (
               <>
                 <Link to="/profile" className={classes.username}>
-                  <Icon name="user" />
-                  <span>{user.name}</span>
+                  {user.name}
                 </Link>
                 <button
-                  className={classes.accountButton}
+                  className={`${classes.accountButton} ${classes.logout}`}
                   onClick={handleLogout}
                 >
-                  <Icon name="logout" />
-                  Logout
+                  Log out
                 </button>
               </>
             ) : (
               <Link to="/login" className={classes.accountButton}>
-                <Icon name="login" />
-                Login
+                Log in
               </Link>
             )}
           </span>
@@ -86,14 +86,22 @@ export default function Header() {
 
         <button
           className={classes.hamburger}
-          onClick={() => setMenuOpen(open => !open)}
+          onClick={() => setMenuOpen(true)}
           aria-label="Menu"
           aria-expanded={menuOpen}
-          aria-controls="main-menu"
+          aria-controls="side-menu"
         >
-          <Icon name={menuOpen ? 'close' : 'menu'} size="lg" />
+          <Icon name="menu" size="lg" />
         </button>
       </div>
+
+      <SideMenu
+        open={menuOpen}
+        onClose={closeMenu}
+        pages={pages}
+        user={user}
+        onLogout={handleLogout}
+      />
     </header>
   );
 }

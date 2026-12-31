@@ -2,7 +2,18 @@
   position: sticky;
   top: 0;
   z-index: 1100; /* above the map */
+  height: var(--size-header);
+  border-bottom: 1px solid var(--color-border);
+}
+
+/* The blur is on its own layer, so it cannot disturb the side menu. */
+.header::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
   background: var(--color-header);
+  backdrop-filter: blur(12px);
+  content: '';
 }
 
 .container {
@@ -10,17 +21,19 @@
   display: flex;
   align-items: center;
   gap: 1rem;
-  max-width: 1400px;
+  max-width: var(--width-page);
+  height: 100%;
   margin: 0 auto;
-  padding: 0.5rem 1.25rem;
+  padding: 0 1.25rem;
 }
 
 .logo {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.6rem;
   font-size: var(--font-size-xl);
   font-weight: var(--font-weight-bold);
+  letter-spacing: var(--letter-spacing-title);
 }
 
 .menu {
@@ -35,19 +48,18 @@
 }
 
 .menu > a {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.4rem 0.8rem;
-  border: 1.5px solid transparent;
-  border-radius: var(--radius-full);
-  font-weight: var(--font-weight-semibold);
+  padding: 0.45rem 0.9rem;
+  border-radius: var(--radius-md);
+  color: var(--color-text-muted);
 }
 
-.menu > a:hover,
+.menu > a:hover {
+  color: var(--color-text);
+}
+
 .menu > a.active {
-  border-color: var(--color-highlight-strong);
-  color: var(--color-highlight-strong);
+  background: var(--color-primary-soft);
+  color: var(--color-text);
 }
 
 .account {
@@ -58,13 +70,7 @@
 }
 
 .username {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-}
-
-.username span {
-  max-width: 9rem;
+  max-width: 10rem;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -75,20 +81,27 @@
 }
 
 .accountButton {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.45rem 1.2rem;
-  background: var(--color-highlight);
-  border: none;
+  padding: 0.5rem 1.1rem;
+  background: var(--color-primary);
+  border: 1px solid var(--color-primary);
   border-radius: var(--radius-md);
-  color: var(--color-on-highlight);
+  color: var(--color-on-primary);
   cursor: pointer;
-  font-weight: var(--font-weight-bold);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
 }
 
 .accountButton:hover {
-  background: var(--color-highlight-strong);
+  background: var(--color-primary-strong);
+}
+
+.logout {
+  background: none;
+  border-color: var(--color-border-strong);
+}
+
+.logout:hover {
+  background: var(--color-surface-raised);
 }
 
 .cart {
@@ -100,7 +113,7 @@
 }
 
 .cart:hover {
-  color: var(--color-highlight-strong);
+  color: var(--color-accent);
 }
 
 .cart span {
@@ -109,11 +122,12 @@
   right: 0;
   min-width: 1.25rem;
   padding: 0 0.3rem;
-  background: var(--color-action);
+  background: var(--color-primary);
   border-radius: var(--radius-full);
-  color: var(--color-on-accent);
+  color: var(--color-on-primary);
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-bold);
+  font-variant-numeric: tabular-nums;
   line-height: 1.25rem;
   text-align: center;
 }
@@ -128,19 +142,14 @@
   cursor: pointer;
 }
 
-@media (max-width: 1180px) {
+@media (max-width: 1060px) {
   .logo {
     margin-right: auto;
   }
 
-  .logo img {
-    width: 42px;
-    height: 42px;
-  }
-
   .container {
     gap: 0.25rem;
-    padding: 0.4rem 1rem;
+    padding: 0 1rem;
   }
 
   .hamburger {
@@ -149,33 +158,6 @@
   }
 
   .menu {
-    position: absolute;
-    top: 100%;
-    right: 0;
-    left: 0;
     display: none;
-    flex-direction: column;
-    gap: 0.4rem;
-    padding: 1.25rem;
-    background: var(--color-surface);
-    border-bottom: 1px solid var(--color-border);
-  }
-
-  .menu.open {
-    display: flex;
-  }
-
-  .menu > a:first-child,
-  .account {
-    margin-left: 0;
-  }
-
-  .menu > a {
-    padding: 0.6rem 1.5rem;
-  }
-
-  .account {
-    flex-direction: column;
-    margin-top: 0.5rem;
   }
 }
