@@ -1,0 +1,124 @@
+.menu {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(20rem, 85vw);
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--color-surface);
+  border: none;
+  border-left: 1px solid var(--color-border);
+  color: var(--color-text);
+  transform: translateX(100%);
+  transition:
+    transform 0.25s ease,
+    overlay 0.25s ease allow-discrete,
+    display 0.25s ease allow-discrete;
+}
+
+.menu[open] {
+  transform: none;
+}
+
+.menu::backdrop {
+  background: var(--color-overlay);
+}
+
+@starting-style {
+  .menu[open] {
+    transform: translateX(100%);
+  }
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  padding: 0.5rem 1rem 1.5rem;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-left: 1rem;
+}
+
+.top h2 {
+  font-size: var(--font-size-lg);
+  outline: none;
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  width: var(--size-touch);
+  height: var(--size-touch);
+  background: none;
+  border: none;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+/* Not on touch screens, where the color would stay after a tap. */
+@media (hover: hover) {
+  .close:hover {
+    color: var(--color-accent);
+  }
+}
+
+.user {
+  display: grid;
+  margin-top: 0.75rem;
+  padding: 0.75rem 1rem;
+  background: var(--color-surface-raised);
+  border-radius: var(--radius-md);
+  overflow-wrap: anywhere;
+}
+
+.user small {
+  color: var(--color-text-muted);
+}
+
+.pages {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0.75rem 0 1.5rem;
+}
+
+.pages a {
+  display: flex;
+  align-items: center;
+  min-height: 3rem;
+  padding: 0 1rem;
+  border-radius: var(--radius-md);
+}
+
+.pages a:hover {
+  background: var(--color-surface-raised);
+}
+
+.pages a.active {
+  background: var(--color-primary-soft);
+}
+
+.bottom {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: auto;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.bottom > * {
+  width: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu {
+    transition: none;
+  }
+}
