@@ -38,6 +38,10 @@
   font-weight: var(--font-weight-normal);
 }
 
+.name a {
+  display: inline-block;
+}
+
 .name a:hover {
   text-decoration: underline;
 }
@@ -64,7 +68,11 @@
 }
 
 /* Small phones: the name gets the full line, Edit and Delete go below it. */
-@media (max-width: 480px) {
+@media (max-width: 30em) {
+  .action {
+    margin-bottom: -0.55rem;
+  }
+
   .list li {
     flex-wrap: wrap;
     justify-content: flex-end;

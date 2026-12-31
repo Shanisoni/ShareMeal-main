@@ -50,7 +50,11 @@
 }
 
 /* Small phones: the person gets the full line, Edit and Block go below. */
-@media (max-width: 480px) {
+@media (max-width: 30em) {
+  .action {
+    margin-bottom: -0.55rem;
+  }
+
   .list li {
     flex-wrap: wrap;
     justify-content: flex-end;
