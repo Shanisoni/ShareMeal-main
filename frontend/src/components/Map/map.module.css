@@ -29,7 +29,15 @@
   background: var(--color-primary-strong);
 }
 
-@media (max-width: 480px) {
+@media (max-width: 30em) {
+  /* In the corner, away from the zoom buttons */
+  .findLocation {
+    right: 0;
+    left: auto;
+    border-radius: 0 var(--radius-md) 0 var(--radius-lg);
+    transform: none;
+  }
+
   .map {
     height: 17rem;
   }
