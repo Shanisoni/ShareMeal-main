@@ -45,7 +45,7 @@
   flex: 1;
   flex-direction: column;
   gap: 0.35rem;
-  padding: 1rem;
+  padding: var(--space-card);
 }
 
 .row {
