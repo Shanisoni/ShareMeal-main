@@ -1,10 +1,10 @@
 import { useCallback } from 'react';
 import { useParams } from 'react-router-dom';
+import Chips from '../../components/Chips/Chips';
 import Loading from '../../components/Loading/Loading';
 import NotFound from '../../components/NotFound/NotFound';
 import Pagination, { usePage } from '../../components/Pagination/Pagination';
 import Search from '../../components/Search/Search';
-import Tags from '../../components/Tags/Tags';
 import Thumbnails from '../../components/Thumbnails/Thumbnails';
 import Title from '../../components/Title/Title';
 import { useLoad } from '../../hooks/useLoad';
@@ -15,6 +15,7 @@ import {
   search,
 } from '../../services/foodService';
 import page from '../../styles/page.module.css';
+import classes from './homePage.module.css';
 
 export default function HomePage() {
   const { searchTerm, tag } = useParams();
@@ -25,21 +26,39 @@ export default function HomePage() {
       if (tag) return getAllByTag(tag, pageNumber);
       return searchTerm ? search(searchTerm, pageNumber) : getAll(pageNumber);
     }, [searchTerm, tag, pageNumber]),
+    { keepOld: true }
   );
 
   return (
     <div className={page.page}>
-      <Title title="Available Food" />
-      <Search />
-      {tags.data && <Tags tags={tags.data} />}
+      <Title title="Available food">
+        <Search />
+      </Title>
+      {tags.data && (
+        <Chips
+          label="Cities"
+          items={tags.data.map(({ name, count }) => ({
+            to:
+              name === 'All' ? '/homepage' : `/tag/${encodeURIComponent(name)}`,
+            name,
+            count,
+          }))}
+        />
+      )}
+      {searchTerm && foods.data?.total > 0 && (
+        <p className={classes.found} role="status">
+          {foods.data.total} found for "{searchTerm}"
+        </p>
+      )}
       {!foods.data ? (
         <Loading error={foods.error} onRetry={foods.retry} />
       ) : foods.data.items.length === 0 ? (
         <NotFound
-          message="No food found"
+          message={
+            searchTerm ? `No food found for "${searchTerm}"` : 'No food found'
+          }
           linkRoute="/homepage"
-          linkText="Show All Food"
-          linkIcon="food"
+          linkText="Show all food"
         />
       ) : (
         <>
