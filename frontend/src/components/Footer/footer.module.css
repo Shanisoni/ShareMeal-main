@@ -36,6 +36,7 @@
 
 .pages {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.25rem 1.75rem;
 }
 
@@ -64,7 +65,7 @@
 }
 
 /* Logo and contact stay in one line, the pages get their own line below. */
-@media (max-width: 760px) {
+@media (max-width: 47.5em) {
   .row {
     grid-template-columns: auto auto;
     justify-content: space-between;
@@ -81,8 +82,34 @@
   }
 }
 
-@media (max-width: 360px) {
+@media (max-width: 22.5em) {
+  .row {
+    column-gap: 0.25rem;
+  }
+
+  .pages {
+    column-gap: 0.3rem;
+  }
+
   .contact a {
     width: 2.25rem;
+  }
+}
+
+/* A small phone with very large text: everything below each other */
+@media (max-width: 18em) {
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pages {
+    grid-row: auto;
+    gap: 0 1.25rem;
+    justify-content: flex-start;
+  }
+
+  .contact {
+    justify-self: start;
+    margin-left: -0.6rem;
   }
 }
