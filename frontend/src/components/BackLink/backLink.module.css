@@ -1,0 +1,13 @@
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-left: -0.2rem;
+  padding: 0.3rem 0.5rem 0.3rem 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.link:hover {
+  color: var(--color-text);
+}
