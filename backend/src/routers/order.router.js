@@ -28,7 +28,7 @@ const roundMoney = amount => Math.round(amount * 100) / 100;
 /** Only food ids and quantities come from the browser, never prices. */
 const readItems = async items => {
   if (!Array.isArray(items) || items.length === 0) {
-    throw new HttpError(BAD_REQUEST, 'Cart is empty!');
+    throw new HttpError(BAD_REQUEST, 'Your cart is empty');
   }
   const ids = items.map(item => item?.food?.id ?? item?.food);
   if (
