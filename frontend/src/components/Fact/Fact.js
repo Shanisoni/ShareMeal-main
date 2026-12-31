@@ -1,14 +1,10 @@
-import Icon from '../Icon/Icon';
 import classes from './fact.module.css';
 
-/** One line of a <Facts> list: an icon, a name and its value. */
-export default function Fact({ icon, name, children }) {
+/** One line of a <Facts> list: a name and its value. */
+export default function Fact({ name, children }) {
   return (
     <>
-      <dt className={classes.name}>
-        <Icon name={icon} />
-        {name}
-      </dt>
+      <dt className={classes.name}>{name}</dt>
       <dd className={classes.value}>{children}</dd>
     </>
   );
