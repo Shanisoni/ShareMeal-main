@@ -71,7 +71,7 @@
   text-decoration: underline;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 56.25em) {
   .split {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -81,13 +81,13 @@
   }
 }
 
-@media (max-width: 720px) {
+@media (max-width: 45em) {
   .columns {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 30em) {
   .page {
     padding: 1.5rem 1rem 3rem;
   }

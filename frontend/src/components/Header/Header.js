@@ -8,7 +8,7 @@ import SideMenu from '../SideMenu/SideMenu';
 import classes from './header.module.css';
 
 // The same width as in header.module.css
-const WIDE_SCREEN = '(min-width: 1061px)';
+const WIDE_SCREEN = '(min-width: 66.3125em)';
 
 export default function Header() {
   const { user, logout } = useAuth();
