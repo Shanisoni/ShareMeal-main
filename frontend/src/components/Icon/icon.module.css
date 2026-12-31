@@ -3,10 +3,6 @@
   vertical-align: -0.15em;
 }
 
-.filled {
-  fill: currentColor;
-}
-
 .sm {
   width: var(--icon-size-sm);
   height: var(--icon-size-sm);
