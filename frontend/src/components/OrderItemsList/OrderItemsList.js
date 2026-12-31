@@ -5,7 +5,7 @@ import classes from './orderItemsList.module.css';
 export default function OrderItemsList({ order }) {
   return (
     <section>
-      <h2 className={classes.heading}>Order Items</h2>
+      <h2 className={classes.heading}>Order items</h2>
       <ul className={classes.list}>
         {order.items.map((item, index) => {
           // The food can be deleted later, the order keeps its own copy.
