@@ -36,8 +36,7 @@ export default function PaymentPage() {
         message="There is no order to finish"
         linkRoute="/cart"
         icon="orders"
-        linkText="Go To Cart"
-        linkIcon="cart"
+        linkText="Go to cart"
       />
     );
   }
@@ -46,37 +45,30 @@ export default function PaymentPage() {
 
   return (
     <div className={`${page.page} ${page.stack}`}>
-      <Title title="Your Order" />
-      <div className={page.columns}>
-        <div className={page.card}>
+      <Title title="Confirm your order" />
+      <div className={page.split}>
+        <div className={`${page.card} ${page.form}`}>
           <Facts>
-            <Fact icon="user" name="Name">
-              {order.name}
-            </Fact>
-            <Fact icon="address" name="Address">
-              {order.address}
-            </Fact>
+            <Fact name="Name">{order.name}</Fact>
+            <Fact name="Address">{order.address}</Fact>
           </Facts>
-          <OrderItemsList order={order} />
-        </div>
-        <div className={page.card}>
-          <Title title="Your Location" as="h2" />
           <Map readonly location={order.addressLatLng} />
         </div>
-      </div>
-      <div className={`${page.card} ${page.form}`}>
-        {order.totalPrice === 0 ? (
-          <ConfirmFreeOrder />
-        ) : config.paypalClientId ? (
-          <PaypalButtons
-            clientId={config.paypalClientId}
-            currency={config.currency}
-          />
-        ) : (
-          <p className={page.hint}>
-            Online payment is not available yet. Free food can be ordered now.
-          </p>
-        )}
+        <div className={`${page.card} ${page.sticky} ${page.form}`}>
+          <OrderItemsList order={order} />
+          {order.totalPrice === 0 ? (
+            <ConfirmFreeOrder />
+          ) : config.paypalClientId ? (
+            <PaypalButtons
+              clientId={config.paypalClientId}
+              currency={config.currency}
+            />
+          ) : (
+            <p className={page.hint}>
+              You can't pay online yet. Free food works, though.
+            </p>
+          )}
+        </div>
       </div>
     </div>
   );
@@ -100,15 +92,5 @@ function ConfirmFreeOrder() {
     }
   };
 
-  return (
-    <>
-      <p className={page.hint}>This food is free, nothing to pay.</p>
-      <Button
-        icon="success"
-        text="Confirm Order"
-        onClick={confirm}
-        disabled={isSaving}
-      />
-    </>
-  );
+  return <Button text="Confirm order" onClick={confirm} disabled={isSaving} />;
 }
