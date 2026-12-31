@@ -8,8 +8,10 @@
     ],
     "declaration-property-value-allowed-list": [
       {
+        "font-family": ["/^var\\(--font-family/"],
         "font-size": ["/^var\\(--font-size-/"],
         "font-weight": ["/^var\\(--font-weight-/"],
+        "letter-spacing": ["/^var\\(--letter-spacing-/"],
         "border-radius": ["/^(0|var\\(--radius-[a-z]+\\)| )+$/"],
         "box-shadow": ["none", "/^var\\(--shadow-/"]
       },
@@ -17,6 +19,10 @@
     ]
   },
   "overrides": [
+    {
+      "files": ["src/styles/fonts.css"],
+      "rules": { "declaration-property-value-allowed-list": null }
+    },
     {
       "files": ["src/styles/tokens.css"],
       "rules": {
