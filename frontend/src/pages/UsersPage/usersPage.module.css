@@ -19,6 +19,7 @@
   flex: 1;
   min-width: 0;
   color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
   overflow-wrap: anywhere;
 }
 
@@ -28,20 +29,30 @@
   align-items: center;
   gap: 0.3rem 0.5rem;
   color: var(--color-text);
+  font-size: var(--font-size-md);
 }
 
 .action {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
   padding: 0.55rem 0.4rem;
   background: none;
   border: none;
-  color: var(--color-highlight);
+  color: var(--color-accent);
   cursor: pointer;
-  font-weight: var(--font-weight-semibold);
 }
 
 .action:hover {
   text-decoration: underline;
+}
+
+/* Small phones: the person gets the full line, Edit and Block go below. */
+@media (max-width: 480px) {
+  .list li {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.25rem 1.25rem;
+  }
+
+  .person {
+    flex-basis: 100%;
+  }
 }
