@@ -1,8 +1,8 @@
 import { useCallback } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import Chips from '../../components/Chips/Chips';
 import DateTime from '../../components/DateTime/DateTime';
 import Loading from '../../components/Loading/Loading';
-import Icon from '../../components/Icon/Icon';
 import NotFound from '../../components/NotFound/NotFound';
 import OrderStatus from '../../components/OrderStatus/OrderStatus';
 import Pagination, { usePage } from '../../components/Pagination/Pagination';
@@ -19,66 +19,55 @@ export default function OrdersPage() {
   const pageNumber = usePage();
   const { data: statuses } = useLoad(getAllStatus);
   const { data, error, retry } = useLoad(
-    useCallback(() => getAll(filter, pageNumber), [filter, pageNumber]),
+    useCallback(() => getAll(filter, pageNumber), [filter, pageNumber])
   );
 
   return (
     <div className={`${page.page} ${page.medium}`}>
-      <Title title="Orders" />
-
+      <Title title="Orders" back={{ to: '/dashboard', name: 'Dashboard' }} />
       {statuses && (
-        <nav className={classes.filters} aria-label="Order status">
-          <Link to="/orders" className={!filter ? classes.selected : ''}>
-            <Icon name="orders" />
-            All
-          </Link>
-          {statuses.map(status => (
-            <Link
-              key={status}
-              to={`/orders/${status}`}
-              className={status === filter ? classes.selected : ''}
-            >
-              <Icon name={ORDER_STATUS[status]?.icon ?? 'orders'} />
-              {ORDER_STATUS[status]?.label ?? status}
-            </Link>
-          ))}
-        </nav>
+        <Chips
+          label="Order status"
+          items={[
+            { to: '/orders', name: 'All' },
+            ...statuses.map(status => ({
+              to: `/orders/${status}`,
+              name: ORDER_STATUS[status]?.label ?? status,
+            })),
+          ]}
+        />
       )}
 
       {!data ? (
         <Loading error={error} onRetry={retry} />
       ) : data.items.length === 0 ? (
         <NotFound
-          message="No orders here"
+          message="No orders here yet"
           icon="orders"
           linkRoute={filter ? '/orders' : '/homepage'}
-          linkText={filter ? 'Show All Orders' : 'Find Food'}
-          linkIcon={filter ? 'orders' : 'food'}
+          linkText={filter ? 'Show all orders' : 'Find food'}
         />
       ) : (
         <ul className={classes.list}>
           {data.items.map(order => (
-            <li key={order.id} className={page.card}>
+            <li key={order.id} className={`${page.card} ${classes.order}`}>
               <div className={classes.row}>
-                <span className={classes.date}>
-                  <Icon name="date" /> <DateTime date={order.createdAt} />
-                </span>
+                <Link to={`/track/${order.id}`} className={classes.names}>
+                  {order.items
+                    .map(
+                      item =>
+                        `${item.food?.name ?? item.name ?? 'Food'} × ${
+                          item.quantity
+                        }`
+                    )
+                    .join(', ')}
+                </Link>
                 <OrderStatus status={order.status} />
               </div>
-              <p className={classes.names}>
-                {order.items
-                  .map(
-                    item =>
-                      `${item.food?.name ?? item.name ?? 'Food'} × ${
-                        item.quantity
-                      }`,
-                  )
-                  .join(', ')}
-              </p>
               <div className={classes.row}>
-                <Link to={`/track/${order.id}`} className={classes.show}>
-                  Show Order <Icon name="continue" />
-                </Link>
+                <span className={classes.date}>
+                  <DateTime date={order.createdAt} />
+                </span>
                 <strong>
                   <Price price={order.totalPrice} />
                 </strong>
