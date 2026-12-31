@@ -4,5 +4,9 @@ const dollars = new Intl.NumberFormat('en-US', {
 });
 
 export default function Price({ price }) {
-  return <span>{price === 0 ? 'Free' : dollars.format(price)}</span>;
+  return (
+    <span className="numbers">
+      {price === 0 ? 'Free' : dollars.format(price)}
+    </span>
+  );
 }
