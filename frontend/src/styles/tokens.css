@@ -8,9 +8,10 @@
 
   /* Backgrounds */
   --color-bg: #000319;
-  --color-surface: #0d1330;
-  --color-surface-raised: #161f45;
-  --color-header: #142a6b;
+  --color-surface: #080c22;
+  --color-surface-raised: #111832;
+  /* The page color, almost solid */
+  --color-header: rgba(0, 3, 25, 0.93);
   --color-field: rgba(255, 255, 255, 0.08);
   --color-overlay: rgba(0, 0, 0, 0.6);
 
@@ -18,20 +19,22 @@
   --color-border: rgba(255, 255, 255, 0.16);
   --color-border-strong: rgba(255, 255, 255, 0.38);
 
+  --color-grid: rgba(199, 210, 254, 0.06); /* behind the home title */
+
   /* Text */
   --color-text: #f2f3fa;
   --color-text-muted: #bec1dd;
   --color-text-hint: #a5a9c6;
-  --color-on-accent: #ffffff; /* on primary, action and tile colors */
-  --color-on-highlight: #111736;
+  --color-on-primary: #ffffff;
 
-  /* Brand */
+  /*
+   * One brand color. "primary" is for the main button and the chosen filter,
+   * "accent" is the same color made light enough for links and focus rings.
+   */
   --color-primary: #4f46e5;
-  --color-primary-strong: #3730a3;
-  --color-action: #c2410c; /* main buttons */
-  --color-action-strong: #9a3412;
-  --color-highlight: #fdb62a; /* links, active and focused things */
-  --color-highlight-strong: #ffd700;
+  --color-primary-strong: #4338ca;
+  --color-primary-soft: rgba(99, 102, 241, 0.2);
+  --color-accent: #a5b4fc;
 
   /* Meaning. "soft" is the background of a badge in that color. */
   --color-success: #51cf66;
@@ -43,36 +46,38 @@
   --color-info: #74c0fc;
   --color-info-soft: rgba(116, 192, 252, 0.16);
 
-  /* Dashboard tiles */
-  --color-tile-orders: #c2255c;
-  --color-tile-profile: #1565c0;
-  --color-tile-food: #9c36b5;
-  --color-tile-requests: #a14a00;
-  --color-tile-users: #087f5b;
+  /* Font */
+  --font-family: Poppins, 'Poppins Fallback', system-ui, sans-serif;
 
-  /* Fonts */
-  --font-body: 'Helvetica Neue', Arial, sans-serif;
-  --font-heading: 'Montserrat Alternates', 'Helvetica Neue', Arial, sans-serif;
-
-  /* Font sizes. 1rem is 18px, and 16px on phones. */
-  --font-size-root: 18px;
+  /* Font sizes. 1rem is 16px, or what the visitor chose in the browser. */
   --font-size-xs: 0.75rem; /* counters */
-  --font-size-sm: 0.875rem; /* small notes, badges */
-  --font-size-md: 1rem; /* normal text, buttons */
-  --font-size-lg: 1.15rem; /* card titles, totals */
-  --font-size-xl: 1.4rem; /* section titles, logo */
-  --font-size-2xl: 1.85rem; /* page titles */
-  --font-size-3xl: clamp(1.85rem, 4.5vw, 2.8rem); /* home page sections */
-  --font-size-display: clamp(2.6rem, 6vw, 4.3rem); /* home page title */
-  /* Below 16px an iPhone zooms the page in when a field is tapped. */
-  --font-size-field: max(16px, 1rem);
+  --font-size-sm: 0.875rem; /* details, badges, filters */
+  --font-size-md: 1rem; /* normal text, buttons, fields */
+  --font-size-lg: 1.125rem; /* card titles, first paragraphs, totals */
+  --font-size-xl: 1.25rem; /* section titles, logo */
+  --font-size-2xl: clamp(1.5rem, 1.35rem + 0.75vw, 1.875rem); /* page titles */
+  --font-size-3xl: clamp(1.75rem, 1.45rem + 1.4vw, 2.5rem); /* home sections */
+  --font-size-display: clamp(2.5rem, 1.7rem + 3.6vw, 4.25rem); /* home title */
+  --font-size-field: 0.9375rem;
 
-  --font-weight-normal: 400;
-  --font-weight-semibold: 600;
-  --font-weight-bold: 700;
+  --font-weight-normal: 400; /* text, menu, labels, filters */
+  --font-weight-medium: 500; /* small titles, buttons, prices */
+  --font-weight-bold: 600; /* page titles only */
 
-  --line-height-tight: 1.2;
+  --line-height-tight: 1.1; /* home title */
+  --line-height-heading: 1.25;
   --line-height-normal: 1.5;
+  --line-height-relaxed: 1.65; /* paragraphs */
+
+  /* Big letters need less space between them. */
+  --letter-spacing-display: -0.025em;
+  --letter-spacing-title: -0.015em;
+  --letter-spacing-heading: -0.01em;
+
+  /* Header, pages and footer start and end at the same place. */
+  --width-page: 1200px;
+  /* At most about 70 letters in a line, an easy length to read */
+  --width-text: 40rem;
 
   /* Icon sizes */
   --icon-size-sm: 1rem;
@@ -86,20 +91,22 @@
   --radius-lg: 14px;
   --radius-full: 999px;
 
-  /* Shadows and gradients */
-  --shadow-action: 0 5px 15px rgba(194, 65, 12, 0.35);
-  --gradient-action: linear-gradient(
-    135deg,
-    var(--color-action),
-    var(--color-action-strong)
-  );
+  /* Around a field that is being used */
+  --shadow-focus: 0 0 0 3px rgba(165, 180, 252, 0.25);
 
   /* The smallest comfortable size for a finger */
   --size-touch: 44px;
+
+  /* Height of fields and buttons, the usual size in design systems */
+  --size-field: 2.5rem;
+
+  --size-header: 4rem;
 }
 
-@media (max-width: 480px) {
+/* Fingers need more room, and an iPhone zooms in on fields below 16px. */
+@media (pointer: coarse) {
   :root {
-    --font-size-root: 16px;
+    --size-field: 44px;
+    --font-size-field: max(16px, 1rem);
   }
 }
