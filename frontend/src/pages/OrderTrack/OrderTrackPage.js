@@ -26,8 +26,7 @@ export default function OrderTrackPage() {
       <NotFound
         message="Order not found"
         linkRoute="/orders"
-        linkText="Show My Orders"
-        linkIcon="orders"
+        linkText="Show my orders"
       />
     );
   }
@@ -39,48 +38,38 @@ export default function OrderTrackPage() {
     .filter(
       (donor, index, all) =>
         donor?.email &&
-        all.findIndex(other => other?.email === donor.email) === index,
+        all.findIndex(other => other?.email === donor.email) === index
     );
 
   return (
     <div className={`${page.page} ${page.stack}`}>
-      <Title title="Order Details" />
+      <Title title="Order details" back={{ to: '/orders', name: 'Orders' }} />
       <div className={page.columns}>
-        <div className={page.card}>
+        <div className={`${page.card} ${page.form}`}>
           <Facts>
-            <Fact icon="number" name="Order">
-              {order.id}
-            </Fact>
-            <Fact icon="date" name="Date">
+            <Fact name="Order">{order.id}</Fact>
+            <Fact name="Date">
               <DateTime date={order.createdAt} />
             </Fact>
-            <Fact icon="user" name="Name">
-              {order.name}
-            </Fact>
-            <Fact icon="address" name="Address">
-              {order.address}
-            </Fact>
-            <Fact icon="orders" name="Status">
+            <Fact name="Name">{order.name}</Fact>
+            <Fact name="Address">{order.address}</Fact>
+            <Fact name="Status">
               <OrderStatus status={order.status} />
             </Fact>
             {donors.map(donor => (
-              <Fact key={donor.email} icon="donor" name="Donor">
+              <Fact key={donor.email} name="Donor">
                 {donor.name},{' '}
                 <a className={page.link} href={`mailto:${donor.email}`}>
                   {donor.email}
                 </a>
               </Fact>
             ))}
-            {order.paymentId && (
-              <Fact icon="payment" name="Payment">
-                {order.paymentId}
-              </Fact>
-            )}
+            {order.paymentId && <Fact name="Payment">{order.paymentId}</Fact>}
           </Facts>
           <OrderItemsList order={order} />
         </div>
         <div className={page.card}>
-          <Title title="Your Location" as="h2" />
+          <Title title="Your location" as="h2" />
           <Map readonly location={order.addressLatLng} />
         </div>
       </div>
