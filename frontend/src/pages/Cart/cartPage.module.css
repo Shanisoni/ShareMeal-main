@@ -56,6 +56,7 @@
   place-items: center;
   width: var(--size-touch);
   height: var(--size-touch);
+  margin-right: -0.7rem; /* the icon itself lines up with the card */
   background: none;
   border: none;
   color: var(--color-danger);
