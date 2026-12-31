@@ -11,30 +11,27 @@
   gap: 1.1rem;
 }
 
-.header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-}
-
-.header h1 {
+.details h1 {
   min-width: 0;
   font-size: var(--font-size-2xl);
+  letter-spacing: var(--letter-spacing-title);
   overflow-wrap: anywhere;
 }
 
-.favorite {
-  flex-shrink: 0;
-  color: var(--color-danger);
+.layout {
+  margin-top: 0.75rem;
 }
 
 .place {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.25rem;
   color: var(--color-text-muted);
 }
 
 .price {
   color: var(--color-success);
   font-size: var(--font-size-xl);
-  font-weight: var(--font-weight-bold);
+  font-weight: var(--font-weight-medium);
 }
