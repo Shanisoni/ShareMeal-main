@@ -1,10 +1,11 @@
 import { Link } from 'react-router-dom';
 import { expiryText } from '../../utils/expiryText';
 import { portionsText } from '../../utils/portionsText';
-import Badge from '../Badge/Badge';
 import Icon from '../Icon/Icon';
 import Price from '../Price/Price';
 import classes from './thumbnails.module.css';
+
+const FEW = 3;
 
 export default function Thumbnails({ foods }) {
   return (
@@ -12,32 +13,26 @@ export default function Thumbnails({ foods }) {
       {foods.map(food => (
         <li key={food.id}>
           <Link to={`/food/${food.id}`} className={classes.card}>
-            <img
-              className={classes.image}
-              src={food.imageUrl}
-              alt=""
-              loading="lazy"
-            />
-            {food.favorite && (
-              <span className={classes.favorite}>
-                <Icon name="favorite" size="md" filled label="Favorite" />
-              </span>
-            )}
+            <div className={classes.image}>
+              <img src={food.imageUrl} alt="" loading="lazy" />
+            </div>
             <div className={classes.content}>
-              <h2 className={classes.name}>{food.name}</h2>
+              <div className={classes.row}>
+                <h2>{food.name}</h2>
+                <span className={classes.price}>
+                  <Price price={food.price} />
+                </span>
+              </div>
               <p className={classes.place}>
                 <Icon name="address" />
                 {[...food.origins, ...food.tags].join(', ')}
               </p>
-              <Badge icon="time" tone="warning">
-                Best within {expiryText(food.cookTime)}
-              </Badge>
-              <p className={classes.price}>
-                <Price price={food.price} />
-                <small>
-                  <Icon name="portions" /> {portionsText(food.portions)}
-                </small>
-              </p>
+              <div className={`${classes.row} ${classes.details}`}>
+                <span>Best within {expiryText(food.cookTime)}</span>
+                <span className={food.portions <= FEW ? classes.few : ''}>
+                  {portionsText(food.portions)}
+                </span>
+              </div>
             </div>
           </Link>
         </li>

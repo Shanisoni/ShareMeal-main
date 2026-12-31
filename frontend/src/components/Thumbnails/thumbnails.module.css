@@ -1,13 +1,11 @@
 .list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15.5rem), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17.5rem), 1fr));
   gap: 1.5rem;
-  margin-top: 2rem;
   list-style: none;
 }
 
 .card {
-  position: relative;
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -15,66 +13,87 @@
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  transition:
-    transform 0.25s ease,
-    border-color 0.25s ease;
-}
-
-.card:hover {
-  border-color: var(--color-highlight);
-  transform: translateY(-4px);
+  transition: background-color 0.2s ease;
 }
 
 .image {
-  display: block;
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
+  overflow: hidden;
+  aspect-ratio: 3 / 2;
 }
 
-.favorite {
-  position: absolute;
-  top: 0.75rem;
-  right: 0.75rem;
-  display: grid;
-  padding: 0.5rem;
-  background: var(--color-overlay);
-  border-radius: var(--radius-full);
-  color: var(--color-danger);
+.image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+
+/* The card stays in its place. Only the photo comes a little closer. */
+@media (hover: hover) {
+  .card:hover {
+    background: var(--color-surface-raised);
+  }
+
+  .card:hover img {
+    transform: scale(1.04);
+  }
 }
 
 .content {
-  display: grid;
-  gap: 0.5rem;
-  justify-items: start;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.35rem;
   padding: 1rem;
 }
 
-.name {
+.row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.row h2 {
+  min-width: 0;
   font-size: var(--font-size-lg);
   overflow-wrap: anywhere;
+}
+
+.price {
+  color: var(--color-success);
+  font-weight: var(--font-weight-medium);
 }
 
 .place {
   display: flex;
   gap: 0.4rem;
-  align-items: baseline;
+  align-items: center;
   color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
   overflow-wrap: anywhere;
 }
 
-.price {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  width: 100%;
-  color: var(--color-success);
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-bold);
-}
-
-.price small {
+.details {
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  margin-top: auto;
+  padding-top: 0.75rem;
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-normal);
+}
+
+.few {
+  color: var(--color-warning);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .image img {
+    transition: none;
+  }
+
+  .card:hover img {
+    transform: none;
+  }
 }
