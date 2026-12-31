@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import Button from '../../components/Button/Button';
 import Icon from '../../components/Icon/Icon';
 import Title from '../../components/Title/Title';
 import { useAuth } from '../../hooks/useAuth';
@@ -10,35 +11,37 @@ export default function Dashboard() {
   const items = [
     {
       title: 'Orders',
+      text: "What you've ordered so far",
       icon: 'orders',
       url: '/orders',
-      color: 'var(--color-tile-orders)',
     },
     {
       title: 'Profile',
+      text: 'Change your name, address or password',
       icon: 'user',
       url: '/profile',
-      color: 'var(--color-tile-profile)',
     },
     {
-      title: user.isAdmin ? 'All Food' : 'My Food',
+      title: user.isAdmin ? 'All food' : 'My food',
+      text: user.isAdmin
+        ? 'Everything donors have listed'
+        : "The food you're sharing",
       icon: 'food',
       url: '/admin/foods',
-      color: 'var(--color-tile-food)',
     },
     {
-      title: 'Food Requests',
+      title: 'Food requests',
+      text: 'See who ordered your food',
       icon: 'requests',
       url: '/requests',
-      color: 'var(--color-tile-requests)',
     },
     ...(user.isAdmin
       ? [
           {
             title: 'Users',
+            text: 'Everyone with an account',
             icon: 'users',
             url: '/admin/users',
-            color: 'var(--color-tile-users)',
           },
         ]
       : []),
@@ -46,19 +49,20 @@ export default function Dashboard() {
 
   return (
     <div className={page.page}>
-      <Title title="Dashboard" />
-      <div className={classes.menu}>
+      <Title title="Dashboard">
+        <Button to="/admin/addFood" text="Donate food" />
+      </Title>
+      <ul className={classes.menu}>
         {items.map(item => (
-          <Link
-            key={item.url}
-            to={item.url}
-            style={{ backgroundColor: item.color }}
-          >
-            <Icon name={item.icon} size="xl" />
-            <h2>{item.title}</h2>
-          </Link>
+          <li key={item.url}>
+            <Link to={item.url}>
+              <Icon name={item.icon} size="lg" />
+              <h2>{item.title}</h2>
+              <p>{item.text}</p>
+            </Link>
+          </li>
         ))}
-      </div>
+      </ul>
     </div>
   );
 }

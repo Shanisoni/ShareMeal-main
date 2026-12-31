@@ -1,28 +1,35 @@
 .menu {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
-  gap: 1.5rem;
-  max-width: 48rem;
-  margin: 0 auto;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  gap: 1rem;
+  list-style: none;
 }
 
 .menu a {
-  display: flex;
-  align-items: center;
-  gap: 1.5rem;
-  padding: 1.5rem;
+  display: grid;
+  align-content: start;
+  height: 100%;
+  padding: 1.25rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  color: var(--color-on-accent);
-  transition:
-    transform 0.2s ease,
-    filter 0.2s ease;
+  transition: background-color 0.2s ease;
 }
 
 .menu a:hover {
-  filter: brightness(1.12);
-  transform: translateY(-3px);
+  background: var(--color-surface-raised);
+}
+
+.menu svg {
+  color: var(--color-accent);
 }
 
 .menu h2 {
-  font-size: var(--font-size-xl);
+  margin: 0.75rem 0 0.15rem;
+  font-size: var(--font-size-lg);
+}
+
+.menu p {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
 }
