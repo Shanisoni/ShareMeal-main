@@ -1,11 +1,11 @@
 .badge {
   display: inline-flex;
+  flex: none;
   align-items: center;
   gap: 0.35rem;
   padding: 0.15rem 0.7rem;
   border-radius: var(--radius-full);
   font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
 }
 
 .neutral {
