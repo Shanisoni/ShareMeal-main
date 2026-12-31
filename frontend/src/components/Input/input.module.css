@@ -4,9 +4,10 @@
 
 .input {
   width: 100%;
-  padding: 0.7rem 0.9rem;
+  height: var(--size-field);
+  padding: 0 0.75rem;
   background: var(--color-field);
-  border: 1.5px solid var(--color-border-strong);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   color: var(--color-text);
   font-size: var(--font-size-field);
@@ -17,7 +18,8 @@
 }
 
 .input:focus {
-  border-color: var(--color-highlight);
+  border-color: var(--color-accent);
+  box-shadow: var(--shadow-focus);
   outline: none;
 }
 
@@ -26,18 +28,20 @@
 }
 
 .field:has(.toggle) .input {
-  padding-right: calc(var(--size-touch) + 0.25rem);
+  padding-right: calc(var(--size-field) + 0.25rem);
 }
 
 textarea.input {
+  height: auto;
   min-height: 7rem;
+  padding: 0.5rem 0.75rem;
   resize: vertical;
 }
 
 .checkbox {
   width: 1.4rem;
   height: 1.4rem;
-  accent-color: var(--color-highlight);
+  accent-color: var(--color-accent);
 }
 
 .toggle {
@@ -46,8 +50,8 @@ textarea.input {
   right: 0.15rem;
   display: grid;
   place-items: center;
-  width: var(--size-touch);
-  height: var(--size-touch);
+  width: var(--size-field);
+  height: var(--size-field);
   background: none;
   border: none;
   color: var(--color-text-muted);
@@ -56,5 +60,5 @@ textarea.input {
 }
 
 .toggle:hover {
-  color: var(--color-highlight);
+  color: var(--color-accent);
 }

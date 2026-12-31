@@ -9,8 +9,8 @@ const DEFAULT_MESSAGES = {
 };
 
 const Input = forwardRef(function Input(
-  { label, icon, type = 'text', error, multiline, ...field },
-  ref,
+  { label, type = 'text', error, multiline, ...field },
+  ref
 ) {
   const id = useId();
   const [isVisible, setIsVisible] = useState(false);
@@ -20,7 +20,7 @@ const Input = forwardRef(function Input(
   const Field = multiline ? 'textarea' : 'input';
 
   return (
-    <InputContainer label={label} icon={icon} htmlFor={id} error={message}>
+    <InputContainer label={label} htmlFor={id} error={message}>
       <div className={classes.field}>
         <Field
           {...field}
