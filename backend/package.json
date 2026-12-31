@@ -12,6 +12,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@zxcvbn-ts/language-common": "^4.2.0",
     "bcryptjs": "^2.4.3",
     "cloudinary": "^2.12.1",
     "cors": "^2.8.5",
