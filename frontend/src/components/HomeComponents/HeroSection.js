@@ -11,33 +11,24 @@ export default function HeroSection() {
       <div className={classes.heroInner}>
         <div className={classes.heroText}>
           <h1>Share Meal</h1>
-          <p className={classes.tagline}>Connecting Hearts Through Meals</p>
+          <p className={classes.tagline}>
+            Cooked too much? Give it to someone nearby.
+          </p>
           <p className={classes.lead}>
-            Join ShareMeal to connect surplus food with those in need.
-            Individuals and organizations alike can easily share and collect
-            meals, helping to reduce food waste and support the community.
+            Put your extra food on ShareMeal and people near you can pick it up.
+            Looking for a meal? See what others are sharing.
           </p>
           <div className={classes.heroButtons}>
-            <Button
-              to="/admin/addFood"
-              text="Donate"
-              icon="donate"
-              variant="primary"
-            />
-            <Button
-              to="/homepage"
-              text="Collect"
-              icon="collect"
-              variant="highlight"
-            />
+            <Button to="/admin/addFood" text="Donate food" />
+            <Button to="/homepage" text="Find food" variant="outline" />
           </div>
         </div>
         <img
           className={classes.heroImage}
-          alt="Two people filling a jar with hearts"
-          src="https://res.cloudinary.com/dl7e8qndf/image/upload/f_auto,q_auto,w_1000/v1739971834/Charity-cuate_lkklps.png"
-          width="500"
-          height="500"
+          alt="Two neighbours sharing a bowl of hot food"
+          src="/images/hero.svg"
+          width="440"
+          height="402"
         />
       </div>
     </section>

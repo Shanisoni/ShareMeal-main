@@ -1,50 +1,37 @@
-import Icon from '../Icon/Icon';
 import classes from './home.module.css';
 
 const FEATURES = [
   {
-    image: '/images/upload.jpg',
-    icon: 'donate',
-    title: 'List Your Food',
-    text: 'Upload details about the food you have available, including type, quantity, and pickup location. It’s simple and quick!',
+    image: '/images/step-list.svg',
+    title: 'List your food',
+    text: 'Take a photo, then say how much there is and where it is.',
   },
   {
-    image: '/images/meal.jpg',
-    icon: 'search',
-    title: 'Find Available Meals',
-    text: 'Browse through the food listings to find what you need. Check out the details to easily select and request the meals.',
+    image: '/images/step-find.svg',
+    title: 'Find a meal',
+    text: 'Look through the list, or search for your city.',
   },
   {
-    image: '/images/connect.jpg',
-    icon: 'donor',
-    title: 'Connect and Arrange Pickup',
-    text: 'Connect to the donors and arrange your pickup to collect food from them.',
+    image: '/images/step-pickup.svg',
+    title: 'Arrange the pickup',
+    text: "You get the donor's email. Write to them and fix a time.",
   },
   {
-    image: '/images/join.jpg',
-    icon: 'users',
-    title: 'Join as an Organization',
-    text: 'Register your organization to collect surplus food and distribute it to those in need. Make a greater impact on your community.',
+    image: '/images/step-group.svg',
+    title: 'Join as a group',
+    text: "Had a party or run a kitchen? Don't bin the leftovers.",
   },
 ];
 
 export default function FeatureSection() {
   return (
     <section className={classes.section}>
-      <h2 className={classes.heading}>Get Started Now!</h2>
-      <p className={classes.intro}>
-        Quickly share or find food by listing your left out food, exploring
-        available meals, and connecting with others. Join us to help reduce food
-        waste and support your community!
-      </p>
+      <h2 className={classes.heading}>How it works</h2>
       <ul className={classes.features}>
         {FEATURES.map(feature => (
           <li key={feature.title} className={classes.card}>
-            <img src={feature.image} alt="" loading="lazy" />
-            <h3>
-              <Icon name={feature.icon} size="lg" />
-              {feature.title}
-            </h3>
+            <img src={feature.image} alt="" />
+            <h3>{feature.title}</h3>
             <p>{feature.text}</p>
           </li>
         ))}
