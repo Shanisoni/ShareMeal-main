@@ -27,8 +27,7 @@ export default function UserEditPage() {
       <NotFound
         message="User not found"
         linkRoute="/admin/users"
-        linkText="Show Users"
-        linkIcon="users"
+        linkText="Show users"
       />
     );
   }
@@ -63,40 +62,27 @@ function UserForm({ user }) {
 
   return (
     <div className={`${page.page} ${page.narrow}`}>
+      <Title title="Edit user" back={{ to: '/admin/users', name: 'Users' }} />
       <div className={page.card}>
-        <Title title="Edit User" />
         <form className={page.form} onSubmit={handleSubmit(submit)} noValidate>
           <Input
             label="Name"
-            icon="user"
             {...register('name', { required: true, minLength: 2 })}
             error={errors.name}
           />
           <Input
             type="email"
             label="Email"
-            icon="email"
             {...register('email', { required: true, pattern: EMAIL })}
             error={errors.email}
           />
           <Input
             label="Address"
-            icon="address"
             {...register('address', { required: true, minLength: 5 })}
             error={errors.address}
           />
-          <Input
-            label="Is Admin"
-            icon="admin"
-            type="checkbox"
-            {...register('isAdmin')}
-          />
-          <Button
-            type="submit"
-            icon="save"
-            text="Save"
-            disabled={isSubmitting}
-          />
+          <Input label="Admin" type="checkbox" {...register('isAdmin')} />
+          <Button type="submit" text="Save" disabled={isSubmitting} />
         </form>
       </div>
     </div>
