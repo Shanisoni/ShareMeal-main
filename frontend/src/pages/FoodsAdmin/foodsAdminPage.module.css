@@ -1,7 +1,5 @@
-.add {
-  display: flex;
-  justify-content: center;
-  margin-bottom: 1.5rem;
+.search {
+  margin-bottom: 1.25rem;
 }
 
 .list {
@@ -23,19 +21,21 @@
 .list img {
   width: 3.3rem;
   height: 3.3rem;
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-md);
   object-fit: cover;
 }
 
 .name {
   flex: 1;
   min-width: 0;
+  font-weight: var(--font-weight-medium);
   overflow-wrap: anywhere;
 }
 
 .name small {
   display: block;
   color: var(--color-text-muted);
+  font-weight: var(--font-weight-normal);
 }
 
 .name a:hover {
@@ -43,15 +43,11 @@
 }
 
 .action {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
   padding: 0.55rem 0.4rem;
   background: none;
   border: none;
-  color: var(--color-highlight);
+  color: var(--color-accent);
   cursor: pointer;
-  font-weight: var(--font-weight-semibold);
 }
 
 .action:hover {
@@ -60,4 +56,17 @@
 
 .delete {
   color: var(--color-danger);
+}
+
+/* Small phones: the name gets the full line, Edit and Delete go below it. */
+@media (max-width: 480px) {
+  .list li {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.25rem 1.25rem;
+  }
+
+  .name {
+    flex: 1 1 calc(100% - 4.75rem);
+  }
 }

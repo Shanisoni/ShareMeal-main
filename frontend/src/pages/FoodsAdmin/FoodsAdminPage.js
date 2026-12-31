@@ -2,7 +2,6 @@ import { useCallback } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import Button from '../../components/Button/Button';
-import Icon from '../../components/Icon/Icon';
 import Loading from '../../components/Loading/Loading';
 import NotFound from '../../components/NotFound/NotFound';
 import Pagination, { usePage } from '../../components/Pagination/Pagination';
@@ -23,8 +22,9 @@ export default function FoodsAdminPage() {
   const { data, error, retry } = useLoad(
     useCallback(
       () => getMine(searchTerm, pageNumber),
-      [searchTerm, pageNumber],
+      [searchTerm, pageNumber]
     ),
+    { keepOld: true }
   );
 
   const deleteFood = async food => {
@@ -32,7 +32,7 @@ export default function FoodsAdminPage() {
 
     try {
       await deleteById(food.id);
-      toast.success(`"${food.name}" has been removed`);
+      toast.success(`"${food.name}" is removed`);
       // Loads the list again, so food from the next page moves up.
       retry();
     } catch (error) {
@@ -42,14 +42,18 @@ export default function FoodsAdminPage() {
 
   return (
     <div className={`${page.page} ${page.medium}`}>
-      <Title title={user.isAdmin ? 'All Food' : 'My Food'} />
-      <Search
-        searchRoute="/admin/foods/"
-        defaultRoute="/admin/foods"
-        placeholder="Search food"
-      />
-      <div className={classes.add}>
-        <Button to="/admin/addFood" text="Donate Food" icon="donate" />
+      <Title
+        title={user.isAdmin ? 'All food' : 'My food'}
+        back={{ to: '/dashboard', name: 'Dashboard' }}
+      >
+        <Button to="/admin/addFood" text="Donate food" />
+      </Title>
+      <div className={classes.search}>
+        <Search
+          searchRoute="/admin/foods/"
+          defaultRoute="/admin/foods"
+          placeholder="Search food"
+        />
       </div>
 
       {!data ? (
@@ -57,11 +61,10 @@ export default function FoodsAdminPage() {
       ) : data.items.length === 0 ? (
         <NotFound
           message={
-            searchTerm ? 'No food found' : 'You have not listed any food yet'
+            searchTerm ? 'No food found' : "You haven't shared any food yet"
           }
           linkRoute={searchTerm ? '/admin/foods' : '/admin/addFood'}
-          linkText={searchTerm ? 'Show All' : 'Donate Food'}
-          linkIcon={searchTerm ? 'food' : 'donate'}
+          linkText={searchTerm ? 'Show all' : 'Donate food'}
           icon={searchTerm ? 'notFound' : 'food'}
         />
       ) : (
@@ -71,16 +74,13 @@ export default function FoodsAdminPage() {
               <img src={food.imageUrl} alt="" />
               <div className={classes.name}>
                 <Link to={`/food/${food.id}`}>{food.name}</Link>
-                <small>
-                  <Icon name="portions" /> {portionsText(food.portions)}
-                </small>
+                <small>{portionsText(food.portions)}</small>
               </div>
               <Link
                 to={`/admin/editFood/${food.id}`}
                 className={classes.action}
                 aria-label={`Edit ${food.name}`}
               >
-                <Icon name="edit" />
                 Edit
               </Link>
               <button
@@ -88,7 +88,6 @@ export default function FoodsAdminPage() {
                 onClick={() => deleteFood(food)}
                 aria-label={`Delete ${food.name}`}
               >
-                <Icon name="delete" />
                 Delete
               </button>
             </li>
