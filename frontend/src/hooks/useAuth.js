@@ -33,19 +33,19 @@ export const AuthProvider = ({ children }) => {
   const login = (email, password) =>
     withToast(
       async () => setUser(await userService.login(email, password)),
-      'Login Successful'
+      "You're logged in"
     );
 
   const register = data =>
     withToast(
       async () => setUser(await userService.register(data)),
-      'Register Successful'
+      'Welcome to ShareMeal'
     );
 
   const updateProfile = data =>
     withToast(
       async () => setUser(await userService.updateProfile(data)),
-      'Profile Updated'
+      'Profile updated'
     );
 
   const changePassword = passwords =>
@@ -58,7 +58,7 @@ export const AuthProvider = ({ children }) => {
   const logout = () => {
     userService.logout();
     setUser(null);
-    toast.success('Logout Successful');
+    toast.success("You're logged out");
   };
 
   return (
