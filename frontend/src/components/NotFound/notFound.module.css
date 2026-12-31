@@ -1,9 +1,12 @@
 .container {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.25rem;
   justify-items: center;
   padding: 4rem 1.25rem;
   color: var(--color-text-muted);
   font-size: var(--font-size-xl);
   text-align: center;
+  /* A very long search word breaks into lines instead of leaving the page. */
+  overflow-wrap: anywhere;
 }
