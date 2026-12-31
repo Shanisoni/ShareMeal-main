@@ -1,7 +1,6 @@
 .list {
   display: grid;
   gap: 1rem;
-  margin-bottom: 1.5rem;
   list-style: none;
 }
 
@@ -14,7 +13,7 @@
 .item img {
   width: 4.8rem;
   height: 4.8rem;
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-md);
   object-fit: cover;
 }
 
@@ -26,8 +25,7 @@
 }
 
 .name {
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-bold);
+  font-weight: var(--font-weight-medium);
   overflow-wrap: anywhere;
 }
 
@@ -40,14 +38,14 @@
   align-items: center;
   gap: 1rem;
   color: var(--color-success);
-  font-weight: var(--font-weight-bold);
+  font-weight: var(--font-weight-medium);
 }
 
 .amount select {
   min-height: 40px;
   padding: 0.3rem 0.6rem;
   background: var(--color-surface-raised);
-  border: 1px solid var(--color-border-strong);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
   color: var(--color-text);
   font-size: var(--font-size-field);
@@ -70,7 +68,25 @@
 
 .summary {
   display: grid;
-  gap: 0.6rem;
-  justify-items: center;
+  gap: 0.75rem;
+}
+
+.summary h2 {
+  margin-bottom: 0.25rem;
+}
+
+.summary p {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  color: var(--color-text-muted);
+}
+
+.summary .total {
+  margin-bottom: 0.5rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text);
   font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-medium);
 }
