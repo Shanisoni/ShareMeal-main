@@ -8,6 +8,7 @@
 
 .details {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.1rem;
 }
 
@@ -24,10 +25,17 @@
 
 .place {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 0.4rem;
   margin-top: 0.25rem;
   color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+/* The pin stays beside the first line of a long address. */
+.place svg {
+  flex: none;
+  margin-top: 0.2em;
 }
 
 .price {

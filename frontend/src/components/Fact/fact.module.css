@@ -2,7 +2,7 @@
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   gap: 0.5rem 1.25rem;
-  align-items: center;
+  align-items: baseline;
 }
 
 .name {
