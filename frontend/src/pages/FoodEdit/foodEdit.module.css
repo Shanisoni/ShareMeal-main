@@ -1,7 +1,7 @@
 .file {
   width: 100%;
   padding: 0.8rem;
-  border: 2px dashed var(--color-border-strong);
+  border: 2px dashed var(--color-border);
   border-radius: var(--radius-md);
   color: var(--color-text-muted);
 }
