@@ -19,6 +19,7 @@
 
 .details {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   flex: 1;
   gap: 0.5rem;
   min-width: 0;
@@ -35,8 +36,9 @@
 
 .amount {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 1rem;
+  gap: 0.5rem 1rem;
   color: var(--color-success);
   font-weight: var(--font-weight-medium);
 }
@@ -90,4 +92,16 @@
   color: var(--color-text);
   font-size: var(--font-size-lg);
   font-weight: var(--font-weight-medium);
+}
+
+/* A small phone with very large text */
+@media (max-width: 18em) {
+  .item {
+    gap: 0.6rem;
+  }
+
+  .item img {
+    width: 3rem;
+    height: 3rem;
+  }
 }
