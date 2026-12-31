@@ -3,8 +3,7 @@ import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
-import '@fontsource/montserrat-alternates/latin-400.css';
-import '@fontsource/montserrat-alternates/latin-700.css';
+import './styles/fonts.css';
 import './styles/tokens.css';
 import './index.css';
 import './axiosConfig';
@@ -25,9 +24,10 @@ root.render(
             theme="dark"
             autoClose={3000}
             limit={2}
+            hideProgressBar
           />
         </CartProvider>
       </AuthProvider>
     </BrowserRouter>
-  </React.StrictMode>,
+  </React.StrictMode>
 );

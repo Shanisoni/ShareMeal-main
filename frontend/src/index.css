@@ -5,22 +5,72 @@
 }
 
 html {
-  font-size: var(--font-size-root);
+  /* Keeps the room of the scrollbar, so nothing moves when the menu opens. */
+  scrollbar-gutter: stable;
+  /* Phones must not make text bigger on their own when turned sideways. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 body {
   min-width: 320px;
   background: var(--color-bg);
   color: var(--color-text);
-  font-family: var(--font-body);
+  font-family: var(--font-family);
+  font-size: var(--font-size-md);
   line-height: var(--line-height-normal);
+  /* Light text on a dark page looks too thick on Apple screens without this. */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Keeps the footer at the bottom, also on short pages. */
+#root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+main {
+  flex: 1;
+}
+
+/* The page behind the open side menu must not scroll. */
+html:has(dialog[open]) {
+  overflow: hidden;
 }
 
 h1,
 h2,
 h3 {
-  font-family: var(--font-heading);
-  line-height: var(--line-height-tight);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--letter-spacing-heading);
+  line-height: var(--line-height-heading);
+  text-wrap: balance;
+}
+
+h1 {
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--letter-spacing-title);
+}
+
+p {
+  text-wrap: pretty;
+}
+
+strong {
+  font-weight: var(--font-weight-medium);
+}
+
+small {
+  font-size: var(--font-size-sm);
+}
+
+/* Every number is equally wide, so prices and dates line up. */
+time,
+.numbers {
+  font-variant-numeric: tabular-nums;
 }
 
 a {
@@ -35,17 +85,19 @@ img {
 button,
 input,
 select,
-textarea {
+textarea,
+::file-selector-button {
   font: inherit;
 }
 
 :focus-visible {
-  outline: 3px solid var(--color-highlight);
+  outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
 
-/* Messages in the corner use our own colors. */
+/* Messages in the corner use our own font and colors. */
 :root {
+  --toastify-font-family: var(--font-family);
   --toastify-color-dark: var(--color-surface-raised);
   --toastify-text-color-dark: var(--color-text);
   --toastify-color-success: var(--color-success);
