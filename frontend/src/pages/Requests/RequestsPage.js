@@ -15,7 +15,7 @@ import classes from './requestsPage.module.css';
 export default function RequestsPage() {
   const pageNumber = usePage();
   const { data, error, retry } = useLoad(
-    useCallback(() => getReceived(pageNumber), [pageNumber]),
+    useCallback(() => getReceived(pageNumber), [pageNumber])
   );
 
   if (!data) return <Loading error={error} onRetry={retry} />;
@@ -25,15 +25,17 @@ export default function RequestsPage() {
         message="Nobody has ordered your food yet"
         icon="requests"
         linkRoute="/admin/foods"
-        linkText="Show My Food"
-        linkIcon="food"
+        linkText="Show my food"
       />
     );
   }
 
   return (
     <div className={`${page.page} ${page.medium}`}>
-      <Title title="Food Requests" />
+      <Title
+        title="Food requests"
+        back={{ to: '/dashboard', name: 'Dashboard' }}
+      />
       <ul className={classes.list}>
         {data.items.map(request => (
           <li key={request.id} className={page.card}>
@@ -43,23 +45,19 @@ export default function RequestsPage() {
                 .join(', ')}
             </h2>
             <Facts>
-              <Fact icon="user" name="From">
-                {request.name}
-              </Fact>
+              <Fact name="From">{request.name}</Fact>
               {request.email && (
-                <Fact icon="email" name="Email">
+                <Fact name="Email">
                   <a className={page.link} href={`mailto:${request.email}`}>
                     {request.email}
                   </a>
                 </Fact>
               )}
-              <Fact icon="address" name="Address">
-                {request.address}
-              </Fact>
-              <Fact icon="date" name="Date">
+              <Fact name="Address">{request.address}</Fact>
+              <Fact name="Date">
                 <DateTime date={request.createdAt} />
               </Fact>
-              <Fact icon="orders" name="Status">
+              <Fact name="Status">
                 <OrderStatus status={request.status} />
               </Fact>
             </Facts>
