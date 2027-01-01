@@ -10,27 +10,24 @@ React frontend, Express backend, MongoDB database.
 2. Start the backend: `cd backend`, `npm install`, `npm run dev`
 3. Start the frontend: `cd frontend`, `npm install`, `npm start`
 
-## Put it on Render
+## Put it on Vercel
 
-| Setting           | Value           |
-| ----------------- | --------------- |
-| Root directory    | (leave empty)   |
-| Build command     | `npm run build` |
-| Start command     | `npm start`     |
-| Health check path | `/`             |
+Import the repository in Vercel. `vercel.json` holds all build settings. Add the names from
+`backend/.env.example` under **Environment Variables**:
 
-Add the names from `backend/.env.example` under **Environment**.
-
-- `MONGO_URI`: a free MongoDB Atlas cluster. Free clusters pause when nobody
-  uses them for a while; press **Resume** in Atlas. Atlas must also allow
-  Render's address under **Network Access**.
+- `MONGO_URI`: a free MongoDB Atlas cluster. Free clusters pause when nobody uses them for a while;
+  press **Resume** in Atlas. Atlas must allow all addresses (`0.0.0.0/0`) under **Network Access**,
+  because Vercel has no fixed address.
+- `JWT_SECRET`: a long random text. A new one logs everybody out.
 - `ADMIN_EMAIL` and `ADMIN_PASSWORD`: create the admin account.
 - `CLOUDINARY_*`: needed for photo uploads.
-- `PAYPAL_CLIENT_ID` and `PAYPAL_CLIENT_SECRET`: needed for paid orders. Free
-  food can be ordered without them.
+- `PAYPAL_CLIENT_ID` and `PAYPAL_CLIENT_SECRET`: needed for paid orders. Free food can be ordered
+  without them.
 
-`/api/health` answers `ok` when the database is connected. If it does not, the
-Render logs say what is missing.
+Every build runs `backend/src/setup.js`, which prepares the database. `/api/health` answers `ok` when
+the database is connected. If it does not, the logs in Vercel say what is missing.
+
+`npm run build` and `npm start` still run everything as one normal server.
 
 ## Colors, fonts and icons
 
