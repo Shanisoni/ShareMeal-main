@@ -118,7 +118,7 @@ function FoodForm({ food }) {
       <div className={page.card}>
         <form className={page.form} onSubmit={handleSubmit(submit)} noValidate>
           <InputContainer
-            label="Photo (JPG, PNG or WebP, up to 5 MB)"
+            label="Photo (JPG, PNG or WebP)"
             htmlFor="food-photo"
           >
             <input

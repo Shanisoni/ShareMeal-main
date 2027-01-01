@@ -1,8 +1,7 @@
 import axios from 'axios';
 
-// In production the backend serves this website, so both share one address.
+// In production the website and the backend share one address.
 axios.defaults.baseURL =
   process.env.NODE_ENV === 'production' ? '' : 'http://localhost:5000';
 
-// A free server can need about a minute to wake up.
-axios.defaults.timeout = 90_000;
+axios.defaults.timeout = 30_000;
