@@ -18,8 +18,9 @@ const router = Router();
 
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
+// Vercel refuses requests above 4.5 MB. The website makes photos smaller first.
 const upload = multer({
-  limits: { fileSize: 5 * 1024 * 1024, files: 1 },
+  limits: { fileSize: 4 * 1024 * 1024, files: 1 },
   fileFilter: (req, file, done) =>
     IMAGE_TYPES.includes(file.mimetype)
       ? done(null, true)

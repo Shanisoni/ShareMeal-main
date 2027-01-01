@@ -11,7 +11,7 @@ const describe = error => {
     return [
       BAD_REQUEST,
       error.code === 'LIMIT_FILE_SIZE'
-        ? 'The photo must be smaller than 5 MB'
+        ? 'The photo must be smaller than 4 MB'
         : 'The photo could not be read',
     ];
   }
