@@ -1,4 +1,5 @@
 import { ipKeyGenerator, rateLimit } from 'express-rate-limit';
+import { DatabaseStore } from './databaseStore.js';
 
 const MINUTE = 60 * 1000;
 
@@ -24,6 +25,7 @@ const limit = (minutes, amount, message, options) =>
     ...options,
   });
 
+// Only against a flood from one visitor, so a count per server is enough.
 export const limitRequests = limit(
   5,
   600,
@@ -35,7 +37,7 @@ export const limitGuesses = limit(
   15,
   20,
   'Too many tries, please wait 15 minutes',
-  { skipSuccessfulRequests: true }
+  { store: new DatabaseStore('guesses'), skipSuccessfulRequests: true }
 );
 
 // The same for one account, when the guesses come from many computers. It is
@@ -45,6 +47,7 @@ export const limitAccountGuesses = limit(
   50,
   'Too many tries for this account, please try again in an hour',
   {
+    store: new DatabaseStore('account'),
     skipSuccessfulRequests: true,
     keyGenerator: req => {
       const email = req.user?.email ?? req.body.email;
@@ -58,7 +61,8 @@ export const limitAccountGuesses = limit(
 export const limitNewAccounts = limit(
   60,
   20,
-  'Too many new accounts, please try again in an hour'
+  'Too many new accounts, please try again in an hour',
+  { store: new DatabaseStore('accounts') }
 );
 
 // These need the logged in user, so they come after the auth check.
@@ -66,19 +70,27 @@ export const limitNewFoods = limit(
   60,
   20,
   'You listed a lot of food, please try again in an hour',
-  { keyGenerator: byUser, skipFailedRequests: true }
+  {
+    store: new DatabaseStore('foods'),
+    keyGenerator: byUser,
+    skipFailedRequests: true,
+  }
 );
 
 export const limitNewOrders = limit(
   60,
   30,
   'You made a lot of orders, please try again in an hour',
-  { keyGenerator: byUser, skipFailedRequests: true }
+  {
+    store: new DatabaseStore('orders'),
+    keyGenerator: byUser,
+    skipFailedRequests: true,
+  }
 );
 
 export const limitUploads = limit(
   60,
   30,
   'Too many photos, please try again in an hour',
-  { keyGenerator: byUser }
+  { store: new DatabaseStore('photos'), keyGenerator: byUser }
 );
