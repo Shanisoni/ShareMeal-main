@@ -2,12 +2,12 @@ import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
 import { UserModel } from '../models/user.model.js';
 import { FoodModel } from '../models/food.model.js';
+import { OrderModel } from '../models/order.model.js';
+import { RateLimitModel } from '../models/rateLimit.model.js';
 import { sample_foods } from '../data.js';
 
 const PASSWORD_HASH_SALT_ROUNDS = 10;
 const DEFAULT_PORTIONS = 20;
-const FIRST_RETRY_MS = 5_000;
-const LONGEST_RETRY_MS = 60_000;
 
 // Older versions created these two accounts with a password that anyone can
 // read on GitHub, and one of them is an admin.
@@ -18,38 +18,38 @@ mongoose.set('strictQuery', true);
 
 export const isDatabaseReady = () => mongoose.connection.readyState === 1;
 
-/**
- * Keeps trying until the database answers. The website stays online meanwhile,
- * and /api replies "try again shortly" instead of the whole server crashing.
- */
+let connecting = null;
+
+/** Connects once. Requests that come at the same time share the connection. */
 export const connectToDatabase = async () => {
-  const uri = process.env.MONGO_URI;
-  if (!uri) {
-    console.error('MONGO_URI is not set. Add it to the environment variables.');
-    return;
-  }
+  if (isDatabaseReady()) return;
+  if (!process.env.MONGO_URI) throw new Error('MONGO_URI is not set');
 
-  for (let wait = FIRST_RETRY_MS; ; wait = Math.min(wait * 2, LONGEST_RETRY_MS)) {
-    try {
-      await mongoose.connect(uri, { serverSelectionTimeoutMS: 10_000 });
-      console.log('Database connected');
-      break;
-    } catch (error) {
-      console.error(
-        `Database not reachable, next try in ${wait / 1000}s: ${error.message}`
-      );
-      await new Promise(resolve => setTimeout(resolve, wait));
-    }
-  }
+  connecting ??= mongoose
+    .connect(process.env.MONGO_URI, {
+      serverSelectionTimeoutMS: 8_000,
+      // Vercel runs many small servers, and the free database allows 500
+      // connections for all of them.
+      maxPoolSize: 5,
+      // setUpDatabase makes the indexes, so a new server starts faster.
+      autoIndex: false,
+    })
+    .finally(() => {
+      connecting = null;
+    });
+  await connecting;
+};
 
-  try {
-    await prepareAdmin();
-    await closeSampleAccounts();
-    await addMissingPortions();
-    await seedFoods();
-  } catch (error) {
-    console.error('Database is connected, but the first setup failed:', error);
+/** Makes the indexes, the admin and the sample food. Safe to run every time. */
+export const setUpDatabase = async () => {
+  await connectToDatabase();
+  for (const model of [UserModel, FoodModel, OrderModel, RateLimitModel]) {
+    await model.createIndexes();
   }
+  await prepareAdmin();
+  await closeSampleAccounts();
+  await addMissingPortions();
+  await seedFoods();
 };
 
 mongoose.connection.on('error', error =>
@@ -64,7 +64,9 @@ async function prepareAdmin() {
   const password = process.env.ADMIN_PASSWORD;
   if (!email || !password) return;
   if (password.length < 10 || password === SAMPLE_PASSWORD) {
-    console.error('ADMIN_PASSWORD needs at least 10 characters. Admin skipped.');
+    console.error(
+      'ADMIN_PASSWORD needs at least 10 characters. Admin skipped.'
+    );
     return;
   }
 
