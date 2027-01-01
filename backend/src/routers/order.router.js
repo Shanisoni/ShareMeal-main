@@ -98,7 +98,8 @@ const finishOrder = async (order, user, changes) => {
     { $set: changes },
     { returnDocument: 'after' }
   );
-  if (finished) sendEmailReceipt(finished, user);
+  // Vercel stops working after the answer, so the email goes out before it.
+  if (finished) await sendEmailReceipt(finished, user);
   return Boolean(finished);
 };
 
