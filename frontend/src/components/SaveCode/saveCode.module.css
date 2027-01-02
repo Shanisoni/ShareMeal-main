@@ -1,0 +1,14 @@
+.screen:focus {
+  outline: none;
+}
+
+.code {
+  padding: 0.75rem;
+  background: var(--color-field);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-medium);
+  text-align: center;
+  user-select: all;
+}
