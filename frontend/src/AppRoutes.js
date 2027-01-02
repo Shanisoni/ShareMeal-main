@@ -5,6 +5,7 @@ import FoodPage from './pages/Food/FoodPage';
 import HomePage from './pages/Home/HomePage';
 import HomePage0 from './pages/Home/HomePage0';
 import LoginPage from './pages/Login/LoginPage';
+import ForgotPage from './pages/Forgot/ForgotPage';
 import RegisterPage from './pages/Register/RegisterPage';
 import AuthRoute from './components/AuthRoute/AuthRoute';
 import CheckoutPage from './pages/Checkout/CheckoutPage';
@@ -33,6 +34,7 @@ export default function AppRoutes() {
       <Route path="/food/:id" element={<FoodPage />} />
       <Route path="/cart" element={<CartPage />} />
       <Route path="/login" element={<LoginPage />} />
+      <Route path="/forgot" element={<ForgotPage />} />
       <Route path="/register" element={<RegisterPage />} />
       <Route path="/about" element={<AboutPage />} />
       <Route path="/contact" element={<ContactPage />} />
