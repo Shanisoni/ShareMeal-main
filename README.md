@@ -29,6 +29,12 @@ the database is connected. If it does not, the logs in Vercel say what is missin
 
 `npm run build` and `npm start` still run everything as one normal server.
 
+## Forgotten passwords
+
+ShareMeal sends no emails for this. After sign up it shows a recovery code once. On `/forgot` the
+code sets a new password, logs out all other devices and is replaced by a new code. Only a hash of
+it is stored. People with an older account make their code under **Profile**.
+
 ## Colors, fonts and icons
 
 - Colors, the font (Poppins), font sizes and corners live in `frontend/src/styles/tokens.css`. Use
