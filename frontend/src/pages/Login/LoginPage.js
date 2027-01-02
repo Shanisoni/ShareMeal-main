@@ -54,6 +54,9 @@ export default function LoginPage() {
           {...register('password', { required: true })}
           error={errors.password}
         />
+        <Link className={page.link} to={withReturnUrl('/forgot', returnUrl)}>
+          Forgot your password?
+        </Link>
         <Button
           type="submit"
           text={isSubmitting ? 'Please wait...' : 'Log in'}
