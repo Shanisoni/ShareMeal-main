@@ -58,6 +58,14 @@ export const limitAccountGuesses = limit(
   }
 );
 
+// A lost password has its own count, so wrong passwords do not use it up.
+export const limitRecovery = limit(
+  15,
+  10,
+  'Too many tries, please wait 15 minutes',
+  { store: new DatabaseStore('recovery'), skipSuccessfulRequests: true }
+);
+
 export const limitNewAccounts = limit(
   60,
   20,

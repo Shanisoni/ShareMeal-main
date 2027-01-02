@@ -15,9 +15,11 @@ import {
   limitAccountGuesses,
   limitGuesses,
   limitNewAccounts,
+  limitRecovery,
 } from '../middleware/limits.mid.js';
 import { HttpError } from '../utils/httpError.js';
 import { paginate } from '../utils/paginate.js';
+import { isRecoveryCode, makeRecoveryCode } from '../utils/recoveryCode.js';
 import {
   email as readEmail,
   isId,
@@ -83,11 +85,50 @@ router.post(
       );
     }
 
+    const recovery = makeRecoveryCode();
     const user = await UserModel.create({
       ...newUser,
       password: await hashPassword(password),
+      recoveryHash: recovery.hash,
     });
-    res.status(201).send(generateTokenResponse(user));
+    res
+      .status(201)
+      .send({ ...generateTokenResponse(user), recoveryCode: recovery.code });
+  })
+);
+
+/** A forgotten password: the recovery code sets a new one, and works once. */
+router.post(
+  '/recover',
+  limitRecovery,
+  handler(async (req, res) => {
+    const email = readEmail(req.body.email);
+    const code = text(req.body.code, 'Recovery code', { max: 100 });
+    readNewPassword(req.body.password, { email });
+
+    const user = await UserModel.findOne({ email });
+    const wrong = new HttpError(BAD_REQUEST, 'Email or recovery code is wrong');
+    if (!isRecoveryCode(code, user?.recoveryHash)) throw wrong;
+    if (user.isBlocked) {
+      throw new HttpError(FORBIDDEN, 'This account is blocked');
+    }
+    const password = readNewPassword(req.body.password, user);
+
+    const recovery = makeRecoveryCode();
+    // The old code is part of the search, so it cannot be used twice at once.
+    const saved = await UserModel.findOneAndUpdate(
+      { _id: user._id, recoveryHash: user.recoveryHash },
+      {
+        $set: {
+          password: await hashPassword(password),
+          passwordChangedAt: new Date(),
+          recoveryHash: recovery.hash,
+        },
+      },
+      { returnDocument: 'after' }
+    );
+    if (!saved) throw wrong;
+    res.send({ ...generateTokenResponse(saved), recoveryCode: recovery.code });
   })
 );
 
@@ -129,6 +170,27 @@ router.put(
     });
     await req.user.save();
     res.sendStatus(204);
+  })
+);
+
+/** Makes a new recovery code. The one before stops working. */
+router.post(
+  '/recoveryCode',
+  limitGuesses,
+  auth,
+  limitAccountGuesses,
+  handler(async (req, res) => {
+    const { password } = req.body;
+    const matches = await bcrypt.compare(
+      typeof password === 'string' ? password : '',
+      req.user.password
+    );
+    if (!matches) throw new HttpError(BAD_REQUEST, 'Password is not correct');
+
+    const recovery = makeRecoveryCode();
+    req.user.recoveryHash = recovery.hash;
+    await req.user.save();
+    res.send({ recoveryCode: recovery.code });
   })
 );
 
@@ -197,6 +259,7 @@ const generateTokenResponse = user => ({
   name: user.name,
   address: user.address,
   isAdmin: user.isAdmin,
+  hasRecoveryCode: Boolean(user.recoveryHash),
   token: jwt.sign({ id: user.id }, process.env.JWT_SECRET, { expiresIn: '7d' }),
 });
 
