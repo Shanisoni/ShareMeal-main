@@ -1,6 +1,6 @@
 import classes from './accountCard.module.css';
 
-/** The card of the log in and sign up pages. below: a link under the card. */
+/** The card of the account pages. below: a link under the card. */
 export default function AccountCard({ title, text, below, children }) {
   return (
     <div className={classes.layout}>
@@ -10,7 +10,7 @@ export default function AccountCard({ title, text, below, children }) {
         <p className={classes.text}>{text}</p>
         {children}
       </div>
-      <p className={classes.below}>{below}</p>
+      {below && <p className={classes.below}>{below}</p>}
     </div>
   );
 }
